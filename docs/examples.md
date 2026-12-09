@@ -8,7 +8,7 @@ stream: myorg/gitlab-posture
 
 collectors:
   gitlab:
-    source: locktivity/epack-collector-gitlab@^0.1
+    source: locktivity/epack-collector-gitlab@^0.2
     config:
       group: my-organization
     secrets:
@@ -25,7 +25,7 @@ epack collect
 ```yaml
 collectors:
   gitlab:
-    source: locktivity/epack-collector-gitlab@^0.1
+    source: locktivity/epack-collector-gitlab@^0.2
     config:
       group: engineering
       base_url: https://gitlab.internal.company.com
@@ -38,7 +38,7 @@ collectors:
 ```yaml
 collectors:
   gitlab:
-    source: locktivity/epack-collector-gitlab@^0.1
+    source: locktivity/epack-collector-gitlab@^0.2
     config:
       group: my-organization
       include_patterns:
@@ -59,7 +59,7 @@ stream: myorg/gitlab-posture
 
 collectors:
   gitlab:
-    source: locktivity/epack-collector-gitlab@^0.1
+    source: locktivity/epack-collector-gitlab@^0.2
     config:
       group: my-organization
       level: audit
