@@ -15,7 +15,7 @@ stream: myorg/gitlab-posture
 
 collectors:
   gitlab:
-    source: locktivity/epack-collector-gitlab@^0.1
+    source: locktivity/epack-collector-gitlab@^0.2
     config:
       group: my-organization
       level: trust
