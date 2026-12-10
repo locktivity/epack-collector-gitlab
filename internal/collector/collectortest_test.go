@@ -456,6 +456,7 @@ func TestCollectorKitSelfManaged(t *testing.T) {
 	config["base_url"] = "https://gitlab.example.com:8443/"
 	collectortest.Run(t, collectortest.Suite{
 		Spec:    Spec("test", "collectortest"),
+		Name:    "gitlab-self-managed",
 		Run:     Run,
 		Config:  config,
 		Secrets: kitSecrets(),
