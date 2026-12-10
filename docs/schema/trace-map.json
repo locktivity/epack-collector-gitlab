@@ -10257,7 +10257,7 @@
       ]
     },
     {
-      "name": "gitlab",
+      "name": "gitlab-self-managed",
       "operations": [
         "gitlab.approval_rules.list",
         "gitlab.approval_settings.get",
