@@ -299,7 +299,7 @@ func TestListBillableMembers(t *testing.T) {
 	var path string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		path = r.URL.Path
-		_, _ = w.Write([]byte(`[{"id":1,"username":"raymond_smith","last_activity_on":"2021-01-27","membership_type":"group_member"},{"id":2,"username":"john_doe","last_activity_on":null}]`))
+		_, _ = w.Write([]byte(`[{"id":1,"username":"raymond_smith","state":"active","last_activity_on":"2021-01-27","membership_type":"group_member"},{"id":2,"username":"john_doe","state":"active","last_activity_on":null}]`))
 	}))
 	t.Cleanup(srv.Close)
 	members, err := NewClient(srv.Client(), srv.URL, "test-token").ListBillableMembers(context.Background(), "my-group")
@@ -449,8 +449,13 @@ func TestListSecurityScanners(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(scanners) != 1 || len(scanners[10].PipelineRun) != 1 {
-		t.Errorf("scanners = %+v, want only project 10's", scanners)
+	if len(scanners[10].PipelineRun) != 1 || scanners[10].Unread != nil {
+		t.Errorf("project 10's scanners = %+v, want SAST", scanners[10])
+	}
+	for _, id := range []int{11, 12} {
+		if componentsdk.Classify(scanners[id].Unread) != componentsdk.CodeInvalidResponse {
+			t.Errorf("project %d's scanners = %+v, want unread with invalid_response", id, scanners[id])
+		}
 	}
 	ids, _ := (*seen)[0]["ids"].([]any)
 	if len(ids) != 3 || ids[0] != "gid://gitlab/Project/10" {
@@ -460,5 +465,40 @@ func TestListSecurityScanners(t *testing.T) {
 	c, _ = graphqlServer(t, `{"data":{"projects":{"nodes":[{"id":"gid://gitlab/Group/10","securityScanners":null}],"pageInfo":{"hasNextPage":false}}}}`)
 	if _, err := c.ListSecurityScanners(context.Background(), []int{10}); componentsdk.Classify(err) != componentsdk.CodeInvalidResponse {
 		t.Errorf("a node that is not a project: %v, want invalid_response", err)
+	}
+}
+
+// A list item without a field the collector needs fails the read, so a
+// value is never counted from a field GitLab left out.
+func TestListsFailOnAnItemWithoutAFieldTheyNeed(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		list func(*Client) error
+	}{
+		{"a token with no scopes", `[{"id":1,"active":true,"created_at":"2026-01-01T00:00:00Z","scopes":[]}]`, func(c *Client) error {
+			_, err := c.ListGroupAccessTokens(context.Background(), "my-group")
+			return err
+		}},
+		{"a member with no state", `[{"id":1,"username":"alice","access_level":50}]`, func(c *Client) error {
+			_, err := c.ListGroupMembers(context.Background(), "my-group")
+			return err
+		}},
+		{"a push access level that grants nothing", `[{"name":"main","allow_force_push":false,"push_access_levels":[{"access_level":null,"user_id":null}],"merge_access_levels":[{"access_level":40}]}]`, func(c *Client) error {
+			_, err := c.ListProtectedBranches(context.Background(), 1)
+			return err
+		}},
+	}
+	for _, tc := range cases {
+		err := tc.list(answer(t, http.StatusOK, tc.body))
+		if got := componentsdk.Classify(err); got != componentsdk.CodeInvalidResponse {
+			t.Errorf("%s: code = %s (%v), want invalid_response", tc.name, got, err)
+		}
+	}
+
+	branches, err := answer(t, http.StatusOK, `[{"name":"main","allow_force_push":false,"push_access_levels":[{"access_level":null,"user_id":7}],"merge_access_levels":[{"access_level":40}]}]`).
+		ListProtectedBranches(context.Background(), 1)
+	if err != nil || len(branches) != 1 {
+		t.Errorf("a push access level for a user: %v, %+v, want the branch", err, branches)
 	}
 }

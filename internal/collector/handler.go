@@ -20,6 +20,7 @@ func Spec(version, commit string) componentsdk.CollectorSpec {
 		Schemas:  schema.Schemas(),
 		Methods:  schema.Methods(),
 		TraceMap: schema.TraceMap,
+		Levels:   schema.Levels,
 		Writes:   []string{NormalizedSchema, AccessSchema, VulnSchema},
 	}
 }

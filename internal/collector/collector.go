@@ -255,18 +255,18 @@ func (c *Collector) tenantID(group *gitlab.Group) string {
 func (c *Collector) fillAccessControl(posture *GroupPosture, group *gitlab.Group, level componentsdk.Level) {
 	twoFactor := twoFactorRequired(group)
 	if twoFactor == nil {
-		c.gaps.leaveOut(groupFieldMissing("require_two_factor_authentication"), "/access_control/two_factor_required")
+		c.gaps.leaveOut(group.Missing("require_two_factor_authentication"), "/access_control/two_factor_required")
 	}
 	posture.AccessControl.TwoFactorRequired = twoFactor
 	if !level.AtLeast(componentsdk.LevelAudit) {
 		return
 	}
 	if group.ProjectCreationLevel == nil {
-		c.gaps.leaveOut(groupFieldMissing("project_creation_level"), "/access_control/project_creation_level")
+		c.gaps.leaveOut(group.Missing("project_creation_level"), "/access_control/project_creation_level")
 	}
 	posture.AccessControl.ProjectCreationLevel = group.ProjectCreationLevel
 	if group.ShareWithGroupLock == nil {
-		c.gaps.leaveOut(groupFieldMissing("share_with_group_lock"), "/access_control/share_with_group_lock")
+		c.gaps.leaveOut(group.Missing("share_with_group_lock"), "/access_control/share_with_group_lock")
 	}
 	posture.AccessControl.ShareWithGroupLock = group.ShareWithGroupLock
 }
@@ -280,10 +280,6 @@ func twoFactorRequired(group *gitlab.Group) *bool {
 		return ancestor
 	}
 	return group.RequireTwoFactorAuthentication
-}
-
-func groupFieldMissing(field string) error {
-	return componentsdk.CodeError(componentsdk.CodeInvalidResponse, fmt.Errorf("the group response has no %s", field))
 }
 
 // leaveOutProjects records every value the project list feeds as left out.
@@ -337,6 +333,7 @@ type projectMetrics struct {
 	approvingErr      error
 	secretPushUnknown int
 	pipelineUnknown   int
+	pipelineErr       error
 	featuresUnknown   int
 
 	results map[int]*projectResult
@@ -405,6 +402,7 @@ func (m *projectMetrics) countFeatures(proj gitlab.Project) {
 	switch {
 	case pipeline == nil:
 		m.pipelineUnknown++
+		m.pipelineErr = firstError(m.pipelineErr, proj.Missing("only_allow_merge_if_pipeline_succeeds"))
 	case *pipeline:
 		m.pipelineRequired++
 	}
@@ -541,10 +539,8 @@ func (c *Collector) fillProjectMetrics(posture *GroupPosture, m *projectMetrics,
 		posture.SecurityFeatures.SecretPushProtection = percent(m.secretPushProtection, included) // LINT-ALLOW: coverage percentage, not a secret value
 	}
 	if m.pipelineUnknown > 0 {
-		err := componentsdk.CodeError(componentsdk.CodeInvalidResponse,
-			fmt.Errorf("%d of %d projects in the project list have no only_allow_merge_if_pipeline_succeeds", m.pipelineUnknown, included))
-		featuresErr = firstError(featuresErr, err)
-		c.gaps.partial(m.pipelineUnknown, err, "/security_features/pipeline_required")
+		featuresErr = firstError(featuresErr, m.pipelineErr)
+		c.gaps.partial(m.pipelineUnknown, m.pipelineErr, "/security_features/pipeline_required")
 	} else {
 		posture.SecurityFeatures.PipelineRequired = percent(m.pipelineRequired, included)
 	}
