@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v0.2.7
+
+- The collector is built on epack v0.14.1 and Go 1.27.4. The test suites declare the checks they soften as waivers with a reason and an expiry date, including that no sandbox recording exists yet, and `make check` runs what CI runs.
+- A list item without a field the collector counts from fails that list's read with `invalid_response`, so the values it feeds are left out with a gap that names the call. The fields are a project's `visibility` and `archived`; a protected branch's `name`, `allow_force_push`, and push and merge access levels, each granting a role or a user, group, deploy key or custom role; an approval rule's `approvals_required`; a member's `id`, `username`, `state` and `access_level`; a billable member's `id`, `username` and `state`; a custom role's `id`; a webhook's `id` and `enable_ssl_verification`, and a project webhook's `alert_status`; a deploy key's `id`, `can_push` and `created_at`; an access token's `id`, `active`, `created_at` and scopes; a runner's `id`, `runner_type` and `online`; and an audit event's `created_at`.
+- A gap for a value GitLab left out names the call it came from: the group's `require_two_factor_authentication`, `project_creation_level` and `share_with_group_lock`, a project's `only_allow_merge_if_pipeline_succeeds`, and a project's `securityScanners` or `pipelineRun`, which the security scanner query now reports for each project it was asked for.
+- Each release attaches `epack-collector-gitlab.manifest.json`, which the binary prints with `--describe`: every field the collector can write, with its label, summary, kind, topic and level, the vendor page that explains it where one does, and for each level the question it answers and the access it needs, from `docs/schema/levels.json`. The schema now gives every number and true-or-false value a kind and a topic, and most other fields too, with `context` for identifiers, timestamps and notes on the collection that no reviewer judges.
+
 ## v0.2.6
 
 - The collector is built on epack v0.12.2.

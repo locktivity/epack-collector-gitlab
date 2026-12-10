@@ -2,10 +2,8 @@ package collector
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
-	"slices"
 	"time"
 
 	"github.com/locktivity/epack-collector-gitlab/internal/gitlab"
@@ -13,8 +11,6 @@ import (
 )
 
 const auditLogWindowDays = 7
-
-var errNoCreatedAt = componentsdk.CodeError(componentsdk.CodeInvalidResponse, errors.New("an audit event in the response has no created_at"))
 
 // collectProjects builds the audit-level project inventory. A row whose
 // branch protection or approval settings could not be read leaves them out,
@@ -352,9 +348,6 @@ func (c *Collector) collectAuditLog(ctx context.Context, posture *GroupPosture) 
 
 	since := c.now().UTC().AddDate(0, 0, -auditLogWindowDays)
 	events, err := c.client.ListGroupAuditEvents(ctx, c.config.Group, since)
-	if err == nil && slices.ContainsFunc(events, func(e gitlab.AuditEvent) bool { return e.CreatedAt == nil }) {
-		err = errNoCreatedAt
-	}
 	if err != nil {
 		if gitlab.StatusOf(err) == http.StatusForbidden {
 			c.diag.tierRequired("audit_events", "Premium")

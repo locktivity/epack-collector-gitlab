@@ -1,0 +1,17 @@
+{
+  "trust": {
+    "question": "Do they pass?",
+    "summary": "Group-wide percentages and on/off flags for the 2FA requirement, branch protection, approvals, secret push protection, members, credentials, and scanner coverage. No member or project inventory and no webhook URLs.",
+    "access": ["read_api", "Owner"]
+  },
+  "audit": {
+    "question": "Where is the gap?",
+    "summary": "Project, member, and group runner inventories, the group's project-creation and sharing settings, webhook and deploy key counts, the counts behind each percentage, and open findings by severity. No webhook destination hosts or audit-log events.",
+    "access": ["manage_runner"]
+  },
+  "internal": {
+    "question": "Who or what specifically?",
+    "summary": "Webhook rows with destination host and SSL verification, deploy key rows with fingerprints, and seven days of group audit events with actor names.",
+    "access": []
+  }
+}

@@ -89,16 +89,22 @@ func (c *Collector) readVulnerabilities(ctx context.Context, fullPath string, pr
 			continue
 		}
 		missing := 0
+		var unread error
 		for _, id := range batch {
-			if s, ok := scanners[id]; ok {
-				c.reads.scanners[id] = s
-			} else {
+			s, ok := scanners[id]
+			switch {
+			case !ok:
 				missing++
+			case s.Unread != nil:
+				missing++
+				unread = firstError(unread, s.Unread)
+			default:
+				c.reads.scanners[id] = s
 			}
 		}
 		if missing > 0 {
 			c.reads.scannersFailed += missing
-			c.reads.scannersErr = firstError(c.reads.scannersErr, componentsdk.CodeError(componentsdk.CodeInvalidResponse,
+			c.reads.scannersErr = firstError(c.reads.scannersErr, unread, componentsdk.CodeError(componentsdk.CodeInvalidResponse,
 				fmt.Errorf(scannersMissing, missing, len(batch))))
 		}
 	}

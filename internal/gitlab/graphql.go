@@ -52,10 +52,13 @@ const vulnerabilitiesQuery = `query GitLabVulnerabilities($group: ID!, $after: S
 
 // SecurityScanners holds the lists in one project's securityScanners field
 // in GitLab's GraphQL API. Each list holds scanner types such as SAST or
-// DEPENDENCY_SCANNING.
+// DEPENDENCY_SCANNING. Unread is why the lists could not be read, naming
+// the call, when the answer has no securityScanners or no pipelineRun for
+// the project.
 type SecurityScanners struct {
 	Available   []string
 	PipelineRun []string
+	Unread      error
 }
 
 // Vulnerabilities is a group's open vulnerabilities from dependency
@@ -97,7 +100,8 @@ func (p *pageInfo) next(op string) (string, error) {
 
 // ListSecurityScanners reads the security scanners of the projects with the
 // given IDs, at most ScannerBatch of them. A project missing from the
-// answer, or whose securityScanners is null, has no entry.
+// answer, or whose securityScanners or pipelineRun is null, has an entry
+// with only Unread.
 func (c *Client) ListSecurityScanners(ctx context.Context, projectIDs []int) (map[int]SecurityScanners, error) {
 	ids := make([]string, len(projectIDs))
 	for i, id := range projectIDs {
@@ -105,14 +109,15 @@ func (c *Client) ListSecurityScanners(ctx context.Context, projectIDs []int) (ma
 	}
 	out := make(map[int]SecurityScanners, len(projectIDs))
 	var after *string
+	var last *http.Response
 	for {
 		var data struct {
 			Projects *struct {
 				Nodes []struct {
 					ID               string `json:"id"`
 					SecurityScanners *struct {
-						Available   []string `json:"available"`
-						PipelineRun []string `json:"pipelineRun"`
+						Available   []string  `json:"available"`
+						PipelineRun *[]string `json:"pipelineRun"`
 					} `json:"securityScanners"`
 				} `json:"nodes"`
 				PageInfo *pageInfo `json:"pageInfo"`
@@ -123,6 +128,7 @@ func (c *Client) ListSecurityScanners(ctx context.Context, projectIDs []int) (ma
 		if err != nil {
 			return nil, err
 		}
+		last = resp
 		if data.Projects == nil || data.Projects.Nodes == nil {
 			return nil, componentsdk.ResponseError(resp, invalidResponse(opSecurityScanners, "has no projects"))
 		}
@@ -131,8 +137,13 @@ func (c *Client) ListSecurityScanners(ctx context.Context, projectIDs []int) (ma
 			if !ok {
 				return nil, componentsdk.ResponseError(resp, invalidResponse(opSecurityScanners, "has a project without a project ID"))
 			}
-			if s := node.SecurityScanners; s != nil {
-				out[id] = SecurityScanners{Available: s.Available, PipelineRun: s.PipelineRun}
+			switch s := node.SecurityScanners; {
+			case s == nil:
+				out[id] = SecurityScanners{Unread: componentsdk.ResponseError(resp, invalidResponse(opSecurityScanners, "has a project with no securityScanners"))}
+			case s.PipelineRun == nil:
+				out[id] = SecurityScanners{Unread: componentsdk.ResponseError(resp, invalidResponse(opSecurityScanners, "has a project with no pipelineRun"))}
+			default:
+				out[id] = SecurityScanners{Available: s.Available, PipelineRun: *s.PipelineRun}
 			}
 		}
 		cursor, err := data.Projects.PageInfo.next(opSecurityScanners)
@@ -140,10 +151,16 @@ func (c *Client) ListSecurityScanners(ctx context.Context, projectIDs []int) (ma
 			return nil, componentsdk.ResponseError(resp, err)
 		}
 		if cursor == "" {
-			return out, nil
+			break
 		}
 		after = &cursor
 	}
+	for _, id := range projectIDs {
+		if _, ok := out[id]; !ok {
+			out[id] = SecurityScanners{Unread: componentsdk.ResponseError(last, invalidResponse(opSecurityScanners, "does not list a project it was asked for"))}
+		}
+	}
+	return out, nil
 }
 
 // ListGroupVulnerabilities reads the open vulnerabilities of the group at

@@ -11,6 +11,8 @@ import (
 // IPRestrictionRanges holds the group's own IP restriction, which GitLab
 // enforces only on a top-level group, and is empty without one.
 type Group struct {
+	Answer `json:"-"`
+
 	ID                             int     `json:"id"`
 	Name                           string  `json:"name"`
 	FullPath                       string  `json:"full_path"`
@@ -31,6 +33,8 @@ type Group struct {
 
 // Project represents a GitLab project from the API.
 type Project struct {
+	Answer `json:"-"`
+
 	ID                                     int                `json:"id"`
 	Name                                   string             `json:"name"`
 	PathWithNamespace                      string             `json:"path_with_namespace"`

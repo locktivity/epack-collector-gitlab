@@ -177,9 +177,11 @@ func loopback(host string) bool {
 // GetGroup fetches group details. The collector signs in with this call.
 func (c *Client) GetGroup(ctx context.Context, groupID string) (*Group, error) {
 	var group Group
-	if _, err := c.get(ctx, opGroup, "/groups/"+url.PathEscape(groupID), nil, &group); err != nil {
+	resp, err := c.get(ctx, opGroup, "/groups/"+url.PathEscape(groupID), nil, &group)
+	if err != nil {
 		return nil, err
 	}
+	group.setAnswer(Answer{op: opGroup, resp: resp})
 	return &group, nil
 }
 
@@ -189,12 +191,12 @@ func (c *Client) ListProjects(ctx context.Context, groupID string) ([]Project, e
 		"include_subgroups": {"true"},
 		"with_shared":       {"false"},
 	}
-	return listAll[Project](ctx, c, opProjects, "/groups/"+url.PathEscape(groupID)+"/projects", params)
+	return listAll[Project](ctx, c, opProjects, "/groups/"+url.PathEscape(groupID)+"/projects", params, requireFields("id", "name", "visibility", "archived"))
 }
 
 // ListProtectedBranches lists protected branches for a project.
 func (c *Client) ListProtectedBranches(ctx context.Context, projectID int) ([]ProtectedBranch, error) {
-	return listAll[ProtectedBranch](ctx, c, opProtectedBranches, fmt.Sprintf("/projects/%d/protected_branches", projectID), url.Values{})
+	return listAll[ProtectedBranch](ctx, c, opProtectedBranches, fmt.Sprintf("/projects/%d/protected_branches", projectID), url.Values{}, checkProtectedBranch)
 }
 
 // GetApprovalSettings fetches project-level approval configuration
@@ -227,41 +229,41 @@ func (c *Client) GetApprovalSettings(ctx context.Context, projectID int) (*Appro
 
 // ListApprovalRules lists project-level approval rules (Premium+).
 func (c *Client) ListApprovalRules(ctx context.Context, projectID int) ([]ApprovalRule, error) {
-	return listAll[ApprovalRule](ctx, c, opApprovalRules, fmt.Sprintf("/projects/%d/approval_rules", projectID), url.Values{})
+	return listAll[ApprovalRule](ctx, c, opApprovalRules, fmt.Sprintf("/projects/%d/approval_rules", projectID), url.Values{}, requireFields("approvals_required"))
 }
 
 // ListGroupMembers lists all members of a group (including inherited).
 func (c *Client) ListGroupMembers(ctx context.Context, groupID string) ([]Member, error) {
-	return listAll[Member](ctx, c, opGroupMembers, "/groups/"+url.PathEscape(groupID)+"/members/all", url.Values{})
+	return listAll[Member](ctx, c, opGroupMembers, "/groups/"+url.PathEscape(groupID)+"/members/all", url.Values{}, requireFields("id", "username", "state", "access_level"))
 }
 
 // ListBillableMembers lists the billable members of a top-level group,
 // with the date of each one's last activity. Only the group's Owners can
 // list them. GitLab answers 400 for a subgroup or for another role.
 func (c *Client) ListBillableMembers(ctx context.Context, groupID string) ([]BillableMember, error) {
-	return listAll[BillableMember](ctx, c, opBillableMembers, "/groups/"+url.PathEscape(groupID)+"/billable_members", url.Values{})
+	return listAll[BillableMember](ctx, c, opBillableMembers, "/groups/"+url.PathEscape(groupID)+"/billable_members", url.Values{}, requireFields("id", "username", "state"))
 }
 
 // ListMemberRoles lists a top-level group's custom roles. Only the group's
 // Owners can list them, on GitLab.com with Ultimate. A GitLab Self-Managed
 // instance lists its custom roles only to an administrator, instance-wide.
 func (c *Client) ListMemberRoles(ctx context.Context, groupID string) ([]MemberRole, error) {
-	return listAll[MemberRole](ctx, c, opMemberRoles, "/groups/"+url.PathEscape(groupID)+"/member_roles", url.Values{})
+	return listAll[MemberRole](ctx, c, opMemberRoles, "/groups/"+url.PathEscape(groupID)+"/member_roles", url.Values{}, requireFields("id"))
 }
 
 // ListGroupWebhooks lists webhooks for a group (Premium+).
 func (c *Client) ListGroupWebhooks(ctx context.Context, groupID string) ([]Webhook, error) {
-	return listAll[Webhook](ctx, c, opGroupHooks, "/groups/"+url.PathEscape(groupID)+"/hooks", url.Values{})
+	return listAll[Webhook](ctx, c, opGroupHooks, "/groups/"+url.PathEscape(groupID)+"/hooks", url.Values{}, requireFields("id", "enable_ssl_verification"))
 }
 
 // ListProjectWebhooks lists webhooks for a project.
 func (c *Client) ListProjectWebhooks(ctx context.Context, projectID int) ([]Webhook, error) {
-	return listAll[Webhook](ctx, c, opProjectHooks, fmt.Sprintf("/projects/%d/hooks", projectID), url.Values{})
+	return listAll[Webhook](ctx, c, opProjectHooks, fmt.Sprintf("/projects/%d/hooks", projectID), url.Values{}, requireFields("id", "enable_ssl_verification", "alert_status"))
 }
 
 // ListProjectDeployKeys lists deploy keys for a project.
 func (c *Client) ListProjectDeployKeys(ctx context.Context, projectID int) ([]DeployKey, error) {
-	return listAll[DeployKey](ctx, c, opDeployKeys, fmt.Sprintf("/projects/%d/deploy_keys", projectID), url.Values{})
+	return listAll[DeployKey](ctx, c, opDeployKeys, fmt.Sprintf("/projects/%d/deploy_keys", projectID), url.Values{}, requireFields("id", "can_push", "created_at"))
 }
 
 // ListGroupAccessTokens lists the group's active access tokens. Only the
@@ -269,27 +271,27 @@ func (c *Client) ListProjectDeployKeys(ctx context.Context, projectID int) ([]De
 // list has inactive tokens too, and the collector leaves them out.
 func (c *Client) ListGroupAccessTokens(ctx context.Context, groupID string) ([]AccessToken, error) {
 	params := url.Values{"state": {"active"}}
-	return listAll[AccessToken](ctx, c, opGroupAccessTokens, "/groups/"+url.PathEscape(groupID)+"/access_tokens", params)
+	return listAll[AccessToken](ctx, c, opGroupAccessTokens, "/groups/"+url.PathEscape(groupID)+"/access_tokens", params, checkAccessToken)
 }
 
 // ListProjectAccessTokens lists a project's active access tokens. The
 // project's Maintainers and Owners can list them.
 func (c *Client) ListProjectAccessTokens(ctx context.Context, projectID int) ([]AccessToken, error) {
 	params := url.Values{"state": {"active"}}
-	return listAll[AccessToken](ctx, c, opProjectAccessTokens, fmt.Sprintf("/projects/%d/access_tokens", projectID), params)
+	return listAll[AccessToken](ctx, c, opProjectAccessTokens, fmt.Sprintf("/projects/%d/access_tokens", projectID), params, checkAccessToken)
 }
 
 // ListGroupRunners lists the group runners of a group and its ancestor
 // groups. Without the type filter, the list also has instance runners.
 func (c *Client) ListGroupRunners(ctx context.Context, groupID string) ([]Runner, error) {
 	params := url.Values{"type": {"group_type"}}
-	return listAll[Runner](ctx, c, opGroupRunners, "/groups/"+url.PathEscape(groupID)+"/runners", params)
+	return listAll[Runner](ctx, c, opGroupRunners, "/groups/"+url.PathEscape(groupID)+"/runners", params, requireFields("id", "runner_type", "online"))
 }
 
 // ListGroupAuditEvents lists audit events for a group (Premium+).
 func (c *Client) ListGroupAuditEvents(ctx context.Context, groupID string, since time.Time) ([]AuditEvent, error) {
 	params := url.Values{"created_after": {since.UTC().Format(time.RFC3339)}}
-	return listAll[AuditEvent](ctx, c, opGroupAuditEvents, "/groups/"+url.PathEscape(groupID)+"/audit_events", params)
+	return listAll[AuditEvent](ctx, c, opGroupAuditEvents, "/groups/"+url.PathEscape(groupID)+"/audit_events", params, requireFields("created_at"))
 }
 
 // get sends one named GET and decodes a 200 response into dest. Any other
@@ -342,14 +344,16 @@ func decode(op string, req *http.Request, resp *http.Response, dest any) error {
 }
 
 // listAll reads every page of a list endpoint. A page that is not a JSON
-// array fails the read, so a missing list never reads as an empty one.
-func listAll[T any](ctx context.Context, c *Client, op, path string, params url.Values) ([]T, error) {
+// array fails the read, so a missing list never reads as an empty one. So
+// does an item check names a problem with, when check is not nil. Each item
+// that embeds an Answer keeps the call it came from.
+func listAll[T any](ctx context.Context, c *Client, op, path string, params url.Values, check itemCheck) ([]T, error) {
 	params.Set("per_page", strconv.Itoa(maxPerPage))
 	items := []T{}
 	page := 1
 	for {
 		params.Set("page", strconv.Itoa(page))
-		var batch *[]T
+		var batch *[]json.RawMessage
 		resp, err := c.get(ctx, op, path, params, &batch)
 		if err != nil {
 			return nil, err
@@ -357,13 +361,59 @@ func listAll[T any](ctx context.Context, c *Client, op, path string, params url.
 		if batch == nil {
 			return nil, componentsdk.ResponseError(resp, invalidResponse(op, "has no list"))
 		}
-		items = append(items, *batch...)
+		if check != nil {
+			if err := checkItems(op, resp, *batch, check); err != nil {
+				return nil, err
+			}
+		}
+		for _, raw := range *batch {
+			var item T
+			if err := json.Unmarshal(raw, &item); err != nil {
+				return nil, componentsdk.ResponseError(resp, fmt.Errorf("decoding the response to %s: %w", op, err))
+			}
+			if a, ok := any(&item).(answered); ok {
+				a.setAnswer(Answer{op: op, resp: resp})
+			}
+			items = append(items, item)
+		}
 		next, ok := nextPageFromHeaders(resp.Header, page)
 		if !ok {
 			return items, nil
 		}
 		page = next
 	}
+}
+
+// checkAccessToken names what an access token lacks that the credential
+// counts need. A token always has at least one scope.
+var checkAccessToken = requireFields("id", "active", "created_at", "scopes/+")
+
+// checkProtectedBranch names what a protected branch lacks that its
+// protection needs. Each push and merge access level grants a role, by its
+// access_level, or a user, group, deploy key, or custom role. A protected
+// branch always lists at least one of each, with No one as access_level 0.
+func checkProtectedBranch(item map[string]json.RawMessage) string {
+	if problem := requireFields("name", "allow_force_push", "push_access_levels/+", "merge_access_levels/+")(item); problem != "" {
+		return problem
+	}
+	for _, list := range []string{"push_access_levels", "merge_access_levels"} {
+		var levels []map[string]json.RawMessage
+		if json.Unmarshal(item[list], &levels) != nil {
+			return "lists a protected branch whose " + list + " is not a list"
+		}
+		for _, level := range levels {
+			granted := false
+			for _, key := range []string{"access_level", "user_id", "group_id", "deploy_key_id", "member_role_id"} {
+				if raw, ok := level[key]; ok && !isNull(raw) {
+					granted = true
+				}
+			}
+			if !granted {
+				return "lists a protected branch with an entry in " + list + " that grants no access_level, user, group, deploy key, or custom role"
+			}
+		}
+	}
+	return ""
 }
 
 // invalidResponse reports a 200 response that lacks what the collector

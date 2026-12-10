@@ -36,13 +36,79 @@ var kitSemantics = []collectortest.Semantic{
 	{Operation: "gitlab.project_access_tokens.list", Fault: "401", Meaning: "the token's role cannot list the project's access tokens"},
 }
 
-// kitIgnore keeps the diagnostics that readers parse out of the value
-// comparison: a fault adds a warning by design, and the normalized artifact
-// repeats them in unavailable_sources.
-var kitIgnore = map[string][]string{
-	DetailedPath:   {"/diagnostics"},
-	NormalizedPath: {"/unavailable_sources"},
+const kitWaiverExpires = "2027-12-10"
+
+// kitRepeatsGaps is why the diagnostics and unavailable_sources may change
+// under a fault: a fault adds a warning by design, and the normalized
+// artifact repeats them in unavailable_sources.
+const kitRepeatsGaps = "The diagnostics and unavailable_sources repeat the run's gaps in text, so a fault changes them as it should."
+
+// kitWaivers keeps the diagnostics that readers parse out of the value
+// comparison, and declares that no sandbox recording is replayed yet.
+func kitWaivers() []collectortest.Waiver {
+	return []collectortest.Waiver{
+		{Check: collectortest.WaiveIgnore, Subject: DetailedPath + " /diagnostics", Reason: kitRepeatsGaps, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveIgnore, Subject: NormalizedPath + " /unavailable_sources", Reason: kitRepeatsGaps, Expires: kitWaiverExpires},
+		{Check: collectortest.WaiveRecording, Subject: "gitlab", Reason: "The suites build GitLab's answers by hand; no sandbox recording is replayed yet.", Expires: kitWaiverExpires},
+	}
 }
+
+// The docs pages the omissions and populations cite.
+const (
+	docsMembers      = "https://docs.gitlab.com/api/members/"
+	docsAccessTokens = "https://docs.gitlab.com/api/group_access_tokens/"
+	docsDeployKeys   = "https://docs.gitlab.com/api/deploy_keys/"
+	docsProjects     = "https://docs.gitlab.com/api/projects/"
+	docsBranches     = "https://docs.gitlab.com/api/protected_branches/"
+	docsApprovals    = "https://docs.gitlab.com/api/merge_request_approvals/"
+	docsAuditEvents  = "https://docs.gitlab.com/api/audit_events/"
+	docsGraphQL      = "https://docs.gitlab.com/api/graphql/reference/"
+)
+
+// kitOmissions are the fields GitLab leaves out, or sends as null, to mean
+// a value.
+var kitOmissions = []collectortest.Omission{
+	{Operation: "gitlab.group_members.list", Field: "/*/two_factor_enabled", Reason: "GitLab shows two_factor_enabled only to the group's Owners, from GitLab 19.4, so the collector leaves the MFA counts out with a gap that says why: " + docsMembers},
+	{Operation: "gitlab.group_members.list", Field: "/*/group_saml_identity", Reason: "GitLab sends group_saml_identity only for a member linked to the group's SAML provider, and only to Owners: " + docsMembers},
+	{Operation: "gitlab.group_members.list", Field: "/*/group_scim_identity", Reason: "GitLab sends group_scim_identity only for a member provisioned by the group's SCIM provider, and only to Owners: " + docsMembers},
+	{Operation: "gitlab.billable_members.list", Field: "/*/last_activity_on", Reason: "GitLab sends last_activity_on as null for a user with no activity recorded, who counts as inactive: " + docsMembers},
+	{Operation: "gitlab.group_access_tokens.list", Field: "/*/expires_at", Reason: "GitLab sends expires_at as null for a token that never expires: " + docsAccessTokens},
+	{Operation: "gitlab.group_access_tokens.list", Field: "/*/last_used_at", Reason: "GitLab sends last_used_at as null for a token never used: " + docsAccessTokens},
+	{Operation: "gitlab.project_access_tokens.list", Field: "/*/expires_at", Reason: "GitLab sends expires_at as null for a token that never expires: " + docsAccessTokens},
+	{Operation: "gitlab.deploy_keys.list", Field: "/*/expires_at", Reason: "GitLab sends expires_at as null for a deploy key that never expires: " + docsDeployKeys},
+	{Operation: "gitlab.deploy_keys.list", Field: "/*/last_used_at", Reason: "GitLab sends last_used_at as null for a deploy key never used: " + docsDeployKeys},
+	{Operation: "gitlab.projects.list", Field: "/*/default_branch", Reason: "GitLab sends default_branch as null for a project whose repository is empty, which has no branch to protect: " + docsProjects},
+	{Operation: "gitlab.projects.list", Field: "/*/secret_push_protection_enabled", Reason: "GitLab sends secret_push_protection_enabled only with Ultimate, to the Developer role and above, so the collector leaves the share out with a gap that says why: " + docsProjects},
+	{Operation: "gitlab.protected_branches.list", Field: "/*/code_owner_approval_required", Reason: "GitLab sends code_owner_approval_required only with Premium and Ultimate, where code owner approval exists, so without it no branch requires it: " + docsBranches},
+	{Operation: "gitlab.approval_rules.list", Field: "/*/protected_branches", Reason: "An approval rule with no protected branches applies to every branch of the project: " + docsApprovals},
+	{Operation: "gitlab.group_audit_events.list", Field: "/*/details/custom_message", Reason: "GitLab writes custom_message only for the audit events that have one, and the rest count under unknown: " + docsAuditEvents},
+	{Operation: "gitlab.graphql.vulnerabilities", Field: "/data/group/vulnerabilitySeveritiesCount", Reason: "GitLab sends vulnerabilitySeveritiesCount as null when the token cannot read the group's vulnerability report, so the collector leaves the findings out with a gap that says why: " + docsGraphQL},
+}
+
+// kitPopulations are the lists GitLab answers in full, so an empty one
+// means there are none.
+var kitPopulations = []collectortest.Population{
+	{Operation: "gitlab.projects.list", List: "/", Reason: "GitLab lists every project in the group and its subgroups, so an empty list is a group with no projects: " + docsProjects},
+	{Operation: "gitlab.protected_branches.list", List: "/", Reason: "GitLab lists every protected branch of the project, so an empty list is a project with none: " + docsBranches},
+	{Operation: "gitlab.approval_rules.list", List: "/", Reason: "GitLab lists every approval rule of the project, so an empty list is a project with none: " + docsApprovals},
+	{Operation: "gitlab.approval_rules.list", List: "/*/protected_branches", Reason: "An approval rule with no protected branches applies to every branch of the project: " + docsApprovals},
+	{Operation: "gitlab.group_members.list", List: "/", Reason: "GitLab lists every member of the group, inherited ones included, so an empty list is a group with no members: " + docsMembers},
+	{Operation: "gitlab.billable_members.list", List: "/", Reason: "GitLab lists every billable user of the top-level group, so an empty list is a group where no one holds a billable role: " + docsMembers},
+	{Operation: "gitlab.member_roles.list", List: "/", Reason: "GitLab lists every custom role of the group, so an empty list is a group with none: " + docsMembers},
+	{Operation: "gitlab.group_hooks.list", List: "/", Reason: "GitLab lists every webhook of the group, so an empty list is a group with none."},
+	{Operation: "gitlab.project_hooks.list", List: "/", Reason: "GitLab lists every webhook of the project, so an empty list is a project with none."},
+	{Operation: "gitlab.deploy_keys.list", List: "/", Reason: "GitLab lists every deploy key enabled in the project, so an empty list is a project with none: " + docsDeployKeys},
+	{Operation: "gitlab.group_access_tokens.list", List: "/", Reason: "GitLab lists every active access token of the group, so an empty list is a group with none: " + docsAccessTokens},
+	{Operation: "gitlab.project_access_tokens.list", List: "/", Reason: "GitLab lists every active access token of the project, so an empty list is a project with none: " + docsAccessTokens},
+	{Operation: "gitlab.group_runners.list", List: "/", Reason: "GitLab lists every group runner available to the group, so an empty list is a group with none."},
+	{Operation: "gitlab.group_audit_events.list", List: "/", Reason: "GitLab lists every audit event in the window, so an empty list is a week with none: " + docsAuditEvents},
+	{Operation: "gitlab.graphql.security_scanners", List: "/data/projects/nodes/*/securityScanners/pipelineRun", Reason: "pipelineRun lists the scanners whose jobs succeeded in the latest default branch pipeline, so an empty list is a project where none ran: " + docsGraphQL},
+	{Operation: "gitlab.graphql.vulnerabilities", List: "/data/group/vulnerabilities/nodes", Reason: "GitLab lists every open vulnerability the query asks for, so an empty list is a group with none: " + docsGraphQL},
+}
+
+// kitSelfManagedReason is why the self-managed suite runs no fault matrix:
+// its calls are the GitLab.com suite's, at another host.
+const kitSelfManagedReason = "A self-managed instance answers the same calls as GitLab.com, so the fault matrix runs once, in TestCollectorKit."
 
 // kitResultPath is where the kit's runs write their collector result.
 const kitResultPath = "artifacts/gitlab.collector-result.json"
@@ -370,10 +436,12 @@ func TestCollectorKit(t *testing.T) {
 				},
 			},
 		},
-		Required:   []string{"gitlab.groups.get"},
-		Semantics:  kitSemantics,
-		Ignore:     kitIgnore,
-		Operations: kitOperations,
+		Required:    []string{"gitlab.groups.get"},
+		Semantics:   kitSemantics,
+		Waivers:     kitWaivers(),
+		Omissions:   kitOmissions,
+		Populations: kitPopulations,
+		Operations:  kitOperations,
 		// Checks that each gap a fault leaves records the faulted call.
 		GapOperations: true,
 	})
@@ -406,8 +474,11 @@ func TestCollectorKitSelfManaged(t *testing.T) {
 		},
 		Required:   []string{"gitlab.groups.get"},
 		Semantics:  kitSemantics,
-		Ignore:     kitIgnore,
 		Operations: kitOperations,
-		SkipChecks: []string{"faults", "sensitivity"},
+		Waivers: append(kitWaivers(),
+			collectortest.Waiver{Check: "faults", Reason: kitSelfManagedReason, Expires: kitWaiverExpires},
+			collectortest.Waiver{Check: "field_faults", Reason: kitSelfManagedReason, Expires: kitWaiverExpires},
+			collectortest.Waiver{Check: "sensitivity", Reason: kitSelfManagedReason, Expires: kitWaiverExpires},
+		),
 	})
 }
