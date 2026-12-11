@@ -45,6 +45,7 @@ type ruleCounts struct {
 	mergeRequestRequired int
 	approvingReviews     int
 	pipelineRequired     int
+	signedCommits        int
 }
 
 type Diagnostics struct {
@@ -76,6 +77,7 @@ type BranchProtectionRules struct {
 	ApprovingReviews     *int `json:"approving_reviews"`
 	CodeOwnerApproval    *int `json:"code_owner_approval"`
 	NoForcePush          *int `json:"no_force_push"`
+	SignedCommits        *int `json:"signed_commits"`
 }
 
 type SecurityFeatures struct {

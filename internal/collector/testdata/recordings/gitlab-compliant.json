@@ -1,0 +1,2103 @@
+{
+  "name": "recording",
+  "recorded_at": "2026-12-11T16:27:40Z",
+  "collector": "gitlab",
+  "collector_version": "record",
+  "config": {
+    "group": "acme",
+    "level": "audit"
+  },
+  "responses": [
+    {
+      "operation": "gitlab.groups.get",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "27"
+        ],
+        "Ratelimit-Remaining": [
+          "1973"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "id": 900000001,
+        "web_url": "https://gitlab.com/groups/acme",
+        "name": "acme",
+        "path": "acme",
+        "description": null,
+        "visibility": "private",
+        "share_with_group_lock": true,
+        "require_two_factor_authentication": true,
+        "two_factor_grace_period": 0,
+        "project_creation_level": "maintainer",
+        "auto_devops_enabled": null,
+        "subgroup_creation_level": "owner",
+        "emails_disabled": false,
+        "emails_enabled": true,
+        "show_diff_preview_in_email": true,
+        "mentions_disabled": null,
+        "lfs_enabled": true,
+        "archived": false,
+        "math_rendering_limits_enabled": true,
+        "lock_math_rendering_limits_enabled": false,
+        "crm_enabled": true,
+        "resource_access_token_notify_inherited": false,
+        "lock_resource_access_token_notify_inherited": false,
+        "default_branch": null,
+        "default_branch_protection": 2,
+        "default_branch_protection_defaults": {
+          "allowed_to_push": [
+            {
+              "access_level": 40
+            }
+          ],
+          "allow_force_push": false,
+          "allowed_to_merge": [
+            {
+              "access_level": 40
+            }
+          ]
+        },
+        "avatar_url": null,
+        "request_access_enabled": false,
+        "full_name": "acme",
+        "full_path": "acme",
+        "created_at": "2026-12-11T14:59:31.029Z",
+        "parent_id": null,
+        "organization_id": 1,
+        "shared_runners_setting": "enabled",
+        "max_artifacts_size": null,
+        "marked_for_deletion_on": null,
+        "ldap_cn": null,
+        "ldap_access": null,
+        "wiki_access_level": "enabled",
+        "duo_core_features_enabled": true,
+        "duo_features_enabled": true,
+        "lock_duo_features_enabled": false,
+        "duo_code_suggestions_enabled": true,
+        "lock_duo_code_suggestions_enabled": false,
+        "auto_duo_code_review_enabled": true,
+        "web_based_commit_signing_enabled": false,
+        "allow_personal_snippets": true,
+        "duo_namespace_access_rules": [],
+        "built_in_project_templates_enabled": true,
+        "lock_built_in_project_templates_enabled": false,
+        "require_sha_for_merge": false,
+        "lock_require_sha_for_merge": false,
+        "require_two_factor_authentication_from_ancestor": false,
+        "marked_for_deletion": false,
+        "shared_with_groups": [],
+        "runners_token": null,
+        "enabled_git_access_protocol": "all",
+        "prevent_sharing_groups_outside_hierarchy": false,
+        "projects": [
+          {
+            "id": 90000016,
+            "description": null,
+            "name": "web-app",
+            "name_with_namespace": "acme / web-app",
+            "path": "web-app",
+            "path_with_namespace": "acme/web-app",
+            "created_at": "2026-12-11T14:59:31.711Z",
+            "default_branch": "main",
+            "tag_list": [],
+            "topics": [],
+            "ssh_url_to_repo": "user1@example.com:acme/web-app.git",
+            "http_url_to_repo": "https://gitlab.com/acme/web-app.git",
+            "web_url": "https://gitlab.com/acme/web-app",
+            "readme_url": null,
+            "forks_count": 0,
+            "avatar_url": null,
+            "star_count": 0,
+            "last_activity_at": "2026-12-11T14:59:31.643Z",
+            "visibility": "private",
+            "namespace": {
+              "id": 900000001,
+              "name": "acme",
+              "path": "acme",
+              "kind": "group",
+              "full_path": "acme",
+              "parent_id": null,
+              "avatar_url": null,
+              "web_url": "https://gitlab.com/groups/acme"
+            },
+            "container_registry_image_prefix": "registry.gitlab.com/acme/web-app",
+            "_links": {
+              "self": "https://gitlab.com/api/v4/projects/90000016",
+              "issues": "https://gitlab.com/api/v4/projects/90000016/issues",
+              "merge_requests": "https://gitlab.com/api/v4/projects/90000016/merge_requests",
+              "repo_branches": "https://gitlab.com/api/v4/projects/90000016/repository/branches",
+              "labels": "https://gitlab.com/api/v4/projects/90000016/labels",
+              "events": "https://gitlab.com/api/v4/projects/90000016/events",
+              "members": "https://gitlab.com/api/v4/projects/90000016/members",
+              "cluster_agents": "https://gitlab.com/api/v4/projects/90000016/cluster_agents"
+            },
+            "marked_for_deletion_at": null,
+            "marked_for_deletion_on": null,
+            "packages_enabled": true,
+            "empty_repo": false,
+            "archived": false,
+            "resolve_outdated_diff_discussions": false,
+            "container_expiration_policy": {
+              "cadence": "1d",
+              "enabled": false,
+              "keep_n": 10,
+              "older_than": "90d",
+              "name_regex": ".*",
+              "name_regex_keep": null,
+              "next_run_at": "2026-12-12T14:59:31.737Z"
+            },
+            "repository_object_format": "sha1",
+            "issues_enabled": true,
+            "merge_requests_enabled": true,
+            "wiki_enabled": true,
+            "jobs_enabled": true,
+            "snippets_enabled": true,
+            "container_registry_enabled": true,
+            "service_desk_enabled": true,
+            "service_desk_address": "user2@example.com",
+            "can_create_merge_request_in": true,
+            "issues_access_level": "enabled",
+            "repository_access_level": "enabled",
+            "merge_requests_access_level": "enabled",
+            "forking_access_level": "enabled",
+            "wiki_access_level": "enabled",
+            "builds_access_level": "enabled",
+            "snippets_access_level": "enabled",
+            "pages_access_level": "private",
+            "analytics_access_level": "enabled",
+            "container_registry_access_level": "enabled",
+            "security_and_compliance_access_level": "private",
+            "releases_access_level": "enabled",
+            "environments_access_level": "enabled",
+            "feature_flags_access_level": "enabled",
+            "infrastructure_access_level": "enabled",
+            "monitor_access_level": "enabled",
+            "model_experiments_access_level": "private",
+            "model_registry_access_level": "private",
+            "package_registry_access_level": "enabled",
+            "emails_disabled": false,
+            "emails_enabled": true,
+            "show_diff_preview_in_email": true,
+            "shared_runners_enabled": true,
+            "lfs_enabled": true,
+            "creator_id": 90000014,
+            "import_url": null,
+            "import_type": null,
+            "import_status": "none",
+            "open_issues_count": 0,
+            "description_html": "",
+            "updated_at": "2026-12-11T15:25:20.746Z",
+            "ci_default_git_depth": 20,
+            "ci_delete_pipelines_in_seconds": null,
+            "ci_forward_deployment_enabled": true,
+            "ci_forward_deployment_rollback_allowed": true,
+            "ci_job_token_scope_enabled": false,
+            "ci_separated_caches": true,
+            "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+            "ci_id_token_sub_claim_components": [
+              "project_path",
+              "ref_type",
+              "ref"
+            ],
+            "build_git_strategy": "fetch",
+            "keep_latest_artifact": true,
+            "restrict_user_defined_variables": true,
+            "ci_pipeline_variables_minimum_override_role": "no_one_allowed",
+            "runner_token_expiration_interval": null,
+            "group_runners_enabled": true,
+            "resource_group_default_process_mode": "unordered",
+            "auto_cancel_pending_pipelines": "enabled",
+            "build_timeout": 3600,
+            "auto_devops_enabled": false,
+            "auto_devops_deploy_strategy": "continuous",
+            "ci_push_repository_for_job_token_allowed": false,
+            "protect_merge_request_pipelines": true,
+            "ci_display_pipeline_variables": false,
+            "ci_skip_branch_pipelines_for_mrs": false,
+            "ci_config_path": "",
+            "public_jobs": true,
+            "shared_with_groups": [],
+            "only_allow_merge_if_pipeline_succeeds": true,
+            "allow_merge_on_skipped_pipeline": null,
+            "request_access_enabled": true,
+            "only_allow_merge_if_all_discussions_are_resolved": false,
+            "remove_source_branch_after_merge": true,
+            "printing_merge_request_link_enabled": true,
+            "merge_method": "merge",
+            "squash_option": "default_off",
+            "automatic_rebase_enabled": false,
+            "enforce_auth_checks_on_uploads": true,
+            "suggestion_commit_message": null,
+            "merge_commit_template": null,
+            "squash_commit_template": null,
+            "mr_default_title_template": null,
+            "issue_branch_template": null,
+            "warn_about_potentially_unwanted_characters": true,
+            "autoclose_referenced_issues": true,
+            "max_artifacts_size": null,
+            "approvals_before_merge": 0,
+            "mirror": false,
+            "external_authorization_classification_label": "",
+            "requirements_enabled": false,
+            "requirements_access_level": "enabled",
+            "security_and_compliance_enabled": true,
+            "compliance_frameworks": [],
+            "issues_template": null,
+            "merge_requests_template": null,
+            "ci_restrict_pipeline_cancellation_role": "developer",
+            "merge_pipelines_enabled": false,
+            "merge_trains_enabled": false,
+            "merge_trains_skip_train_allowed": false,
+            "merge_train_enforcement": "allow_bypass",
+            "max_pipelines_per_merge_train": null,
+            "allow_pipeline_trigger_approve_deployment": false,
+            "auto_duo_code_review_enabled": true,
+            "reviewer_assignment_strategy": "disabled",
+            "duo_remote_flows_enabled": true,
+            "duo_foundational_flows_enabled": true,
+            "duo_scheduled_automations_enabled": true,
+            "web_based_commit_signing_enabled": false,
+            "merge_request_title_regex": null,
+            "merge_request_title_regex_description": null
+          }
+        ],
+        "shared_projects": [],
+        "shared_runners_minutes_limit": 10000,
+        "extra_shared_runners_minutes_limit": null,
+        "prevent_forking_outside_group": false,
+        "service_access_tokens_expiration_enforced": true,
+        "experiment_features_enabled": false,
+        "ai_settings": {
+          "duo_agent_platform_enabled": true,
+          "duo_workflow_mcp_enabled": false,
+          "foundational_agents_default_enabled": true,
+          "ai_catalog_restricted_to_group_hierarchy": false,
+          "ai_usage_data_collection_enabled": false,
+          "prompt_injection_protection_level": "log_only",
+          "web_search_enabled": false,
+          "duo_workflow_file_attachments_enabled": true,
+          "external_agent_audit_event_content_enabled": true,
+          "include_recommended_allowed": false,
+          "allow_all_unix_sockets": false,
+          "allow_project_extension": true,
+          "require_sandbox": false
+        },
+        "duo_remote_flows_enabled": true,
+        "lock_duo_remote_flows_enabled": false,
+        "membership_lock": false,
+        "ip_restriction_ranges": null,
+        "allowed_email_domains_list": null,
+        "only_allow_merge_if_pipeline_succeeds": false,
+        "allow_merge_on_skipped_pipeline": false,
+        "only_allow_merge_if_all_discussions_are_resolved": false
+      }
+    },
+    {
+      "operation": "gitlab.projects.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/projects?include_subgroups=true&page=1&per_page=100&with_shared=false",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/projects?id=acme&include_ancestor_groups=false&include_subgroups=true&order_by=created_at&owned=false&page=1&per_page=100&simple=false&sort=desc&starred=false&with_custom_attributes=false&with_issues_enabled=false&with_merge_requests_enabled=false&with_security_reports=false&with_shared=false>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/projects?id=acme&include_ancestor_groups=false&include_subgroups=true&order_by=created_at&owned=false&page=1&per_page=100&simple=false&sort=desc&starred=false&with_custom_attributes=false&with_issues_enabled=false&with_merge_requests_enabled=false&with_security_reports=false&with_shared=false>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "28"
+        ],
+        "Ratelimit-Remaining": [
+          "1972"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "2"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000017,
+          "description": null,
+          "name": "api-service",
+          "name_with_namespace": "acme / platform / api-service",
+          "path": "api-service",
+          "path_with_namespace": "acme/platform/api-service",
+          "created_at": "2026-12-11T15:20:41.303Z",
+          "default_branch": "main",
+          "tag_list": [],
+          "topics": [],
+          "ssh_url_to_repo": "user1@example.com:acme/platform/api-service.git",
+          "http_url_to_repo": "https://gitlab.com/acme/platform/api-service.git",
+          "web_url": "https://gitlab.com/acme/platform/api-service",
+          "readme_url": "https://gitlab.com/acme/platform/api-service/-/blob/main/README.md",
+          "forks_count": 0,
+          "avatar_url": null,
+          "star_count": 0,
+          "last_activity_at": "2026-12-11T15:20:41.216Z",
+          "visibility": "private",
+          "namespace": {
+            "id": 900000002,
+            "name": "platform",
+            "path": "platform",
+            "kind": "group",
+            "full_path": "acme/platform",
+            "parent_id": 900000001,
+            "avatar_url": null,
+            "web_url": "https://gitlab.com/groups/acme/platform"
+          },
+          "container_registry_image_prefix": "registry.gitlab.com/acme/platform/api-service",
+          "_links": {
+            "self": "https://gitlab.com/api/v4/projects/90000017",
+            "issues": "https://gitlab.com/api/v4/projects/90000017/issues",
+            "merge_requests": "https://gitlab.com/api/v4/projects/90000017/merge_requests",
+            "repo_branches": "https://gitlab.com/api/v4/projects/90000017/repository/branches",
+            "labels": "https://gitlab.com/api/v4/projects/90000017/labels",
+            "events": "https://gitlab.com/api/v4/projects/90000017/events",
+            "members": "https://gitlab.com/api/v4/projects/90000017/members",
+            "cluster_agents": "https://gitlab.com/api/v4/projects/90000017/cluster_agents"
+          },
+          "marked_for_deletion_at": null,
+          "marked_for_deletion_on": null,
+          "packages_enabled": true,
+          "empty_repo": false,
+          "archived": false,
+          "resolve_outdated_diff_discussions": false,
+          "container_expiration_policy": {
+            "cadence": "1d",
+            "enabled": false,
+            "keep_n": 10,
+            "older_than": "90d",
+            "name_regex": ".*",
+            "name_regex_keep": null,
+            "next_run_at": "2026-12-12T15:20:41.326Z"
+          },
+          "repository_object_format": "sha1",
+          "issues_enabled": true,
+          "merge_requests_enabled": true,
+          "wiki_enabled": true,
+          "jobs_enabled": true,
+          "snippets_enabled": true,
+          "container_registry_enabled": true,
+          "service_desk_enabled": true,
+          "service_desk_address": "user3@example.com",
+          "can_create_merge_request_in": true,
+          "issues_access_level": "enabled",
+          "repository_access_level": "enabled",
+          "merge_requests_access_level": "enabled",
+          "forking_access_level": "enabled",
+          "wiki_access_level": "enabled",
+          "builds_access_level": "enabled",
+          "snippets_access_level": "enabled",
+          "pages_access_level": "private",
+          "analytics_access_level": "enabled",
+          "container_registry_access_level": "enabled",
+          "security_and_compliance_access_level": "private",
+          "releases_access_level": "enabled",
+          "environments_access_level": "enabled",
+          "feature_flags_access_level": "enabled",
+          "infrastructure_access_level": "enabled",
+          "monitor_access_level": "enabled",
+          "model_experiments_access_level": "private",
+          "model_registry_access_level": "private",
+          "package_registry_access_level": "enabled",
+          "emails_disabled": false,
+          "emails_enabled": true,
+          "show_diff_preview_in_email": true,
+          "shared_runners_enabled": true,
+          "lfs_enabled": true,
+          "creator_id": 90000014,
+          "import_url": null,
+          "import_type": null,
+          "import_status": "none",
+          "open_issues_count": 0,
+          "description_html": "",
+          "updated_at": "2026-12-11T15:25:21.957Z",
+          "ci_default_git_depth": 20,
+          "ci_delete_pipelines_in_seconds": null,
+          "ci_forward_deployment_enabled": true,
+          "ci_forward_deployment_rollback_allowed": true,
+          "ci_job_token_scope_enabled": false,
+          "ci_separated_caches": true,
+          "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+          "ci_id_token_sub_claim_components": [
+            "project_path",
+            "ref_type",
+            "ref"
+          ],
+          "build_git_strategy": "fetch",
+          "keep_latest_artifact": true,
+          "restrict_user_defined_variables": true,
+          "ci_pipeline_variables_minimum_override_role": "no_one_allowed",
+          "runner_token_expiration_interval": null,
+          "group_runners_enabled": true,
+          "resource_group_default_process_mode": "unordered",
+          "auto_cancel_pending_pipelines": "enabled",
+          "build_timeout": 3600,
+          "auto_devops_enabled": false,
+          "auto_devops_deploy_strategy": "continuous",
+          "ci_push_repository_for_job_token_allowed": false,
+          "protect_merge_request_pipelines": true,
+          "ci_display_pipeline_variables": false,
+          "ci_skip_branch_pipelines_for_mrs": false,
+          "ci_config_path": "",
+          "public_jobs": true,
+          "shared_with_groups": [],
+          "only_allow_merge_if_pipeline_succeeds": true,
+          "allow_merge_on_skipped_pipeline": null,
+          "request_access_enabled": true,
+          "only_allow_merge_if_all_discussions_are_resolved": false,
+          "remove_source_branch_after_merge": true,
+          "printing_merge_request_link_enabled": true,
+          "merge_method": "merge",
+          "squash_option": "default_off",
+          "automatic_rebase_enabled": false,
+          "enforce_auth_checks_on_uploads": true,
+          "suggestion_commit_message": null,
+          "merge_commit_template": null,
+          "squash_commit_template": null,
+          "mr_default_title_template": null,
+          "issue_branch_template": null,
+          "warn_about_potentially_unwanted_characters": true,
+          "autoclose_referenced_issues": true,
+          "max_artifacts_size": null,
+          "approvals_before_merge": 0,
+          "mirror": false,
+          "external_authorization_classification_label": "",
+          "requirements_enabled": false,
+          "requirements_access_level": "enabled",
+          "security_and_compliance_enabled": true,
+          "compliance_frameworks": [],
+          "issues_template": null,
+          "merge_requests_template": null,
+          "ci_restrict_pipeline_cancellation_role": "developer",
+          "merge_pipelines_enabled": false,
+          "merge_trains_enabled": false,
+          "merge_trains_skip_train_allowed": false,
+          "merge_train_enforcement": "allow_bypass",
+          "max_pipelines_per_merge_train": null,
+          "allow_pipeline_trigger_approve_deployment": false,
+          "auto_duo_code_review_enabled": true,
+          "reviewer_assignment_strategy": "disabled",
+          "duo_remote_flows_enabled": true,
+          "duo_foundational_flows_enabled": true,
+          "duo_scheduled_automations_enabled": true,
+          "web_based_commit_signing_enabled": false,
+          "merge_request_title_regex": null,
+          "merge_request_title_regex_description": null
+        },
+        {
+          "id": 90000016,
+          "description": null,
+          "name": "web-app",
+          "name_with_namespace": "acme / web-app",
+          "path": "web-app",
+          "path_with_namespace": "acme/web-app",
+          "created_at": "2026-12-11T14:59:31.711Z",
+          "default_branch": "main",
+          "tag_list": [],
+          "topics": [],
+          "ssh_url_to_repo": "user1@example.com:acme/web-app.git",
+          "http_url_to_repo": "https://gitlab.com/acme/web-app.git",
+          "web_url": "https://gitlab.com/acme/web-app",
+          "readme_url": null,
+          "forks_count": 0,
+          "avatar_url": null,
+          "star_count": 0,
+          "last_activity_at": "2026-12-11T14:59:31.643Z",
+          "visibility": "private",
+          "namespace": {
+            "id": 900000001,
+            "name": "acme",
+            "path": "acme",
+            "kind": "group",
+            "full_path": "acme",
+            "parent_id": null,
+            "avatar_url": null,
+            "web_url": "https://gitlab.com/groups/acme"
+          },
+          "container_registry_image_prefix": "registry.gitlab.com/acme/web-app",
+          "_links": {
+            "self": "https://gitlab.com/api/v4/projects/90000016",
+            "issues": "https://gitlab.com/api/v4/projects/90000016/issues",
+            "merge_requests": "https://gitlab.com/api/v4/projects/90000016/merge_requests",
+            "repo_branches": "https://gitlab.com/api/v4/projects/90000016/repository/branches",
+            "labels": "https://gitlab.com/api/v4/projects/90000016/labels",
+            "events": "https://gitlab.com/api/v4/projects/90000016/events",
+            "members": "https://gitlab.com/api/v4/projects/90000016/members",
+            "cluster_agents": "https://gitlab.com/api/v4/projects/90000016/cluster_agents"
+          },
+          "marked_for_deletion_at": null,
+          "marked_for_deletion_on": null,
+          "packages_enabled": true,
+          "empty_repo": false,
+          "archived": false,
+          "resolve_outdated_diff_discussions": false,
+          "container_expiration_policy": {
+            "cadence": "1d",
+            "enabled": false,
+            "keep_n": 10,
+            "older_than": "90d",
+            "name_regex": ".*",
+            "name_regex_keep": null,
+            "next_run_at": "2026-12-12T14:59:31.737Z"
+          },
+          "repository_object_format": "sha1",
+          "issues_enabled": true,
+          "merge_requests_enabled": true,
+          "wiki_enabled": true,
+          "jobs_enabled": true,
+          "snippets_enabled": true,
+          "container_registry_enabled": true,
+          "service_desk_enabled": true,
+          "service_desk_address": "user2@example.com",
+          "can_create_merge_request_in": true,
+          "issues_access_level": "enabled",
+          "repository_access_level": "enabled",
+          "merge_requests_access_level": "enabled",
+          "forking_access_level": "enabled",
+          "wiki_access_level": "enabled",
+          "builds_access_level": "enabled",
+          "snippets_access_level": "enabled",
+          "pages_access_level": "private",
+          "analytics_access_level": "enabled",
+          "container_registry_access_level": "enabled",
+          "security_and_compliance_access_level": "private",
+          "releases_access_level": "enabled",
+          "environments_access_level": "enabled",
+          "feature_flags_access_level": "enabled",
+          "infrastructure_access_level": "enabled",
+          "monitor_access_level": "enabled",
+          "model_experiments_access_level": "private",
+          "model_registry_access_level": "private",
+          "package_registry_access_level": "enabled",
+          "emails_disabled": false,
+          "emails_enabled": true,
+          "show_diff_preview_in_email": true,
+          "shared_runners_enabled": true,
+          "lfs_enabled": true,
+          "creator_id": 90000014,
+          "import_url": null,
+          "import_type": null,
+          "import_status": "none",
+          "open_issues_count": 0,
+          "description_html": "",
+          "updated_at": "2026-12-11T15:25:20.746Z",
+          "ci_default_git_depth": 20,
+          "ci_delete_pipelines_in_seconds": null,
+          "ci_forward_deployment_enabled": true,
+          "ci_forward_deployment_rollback_allowed": true,
+          "ci_job_token_scope_enabled": false,
+          "ci_separated_caches": true,
+          "ci_allow_fork_pipelines_to_run_in_parent_project": true,
+          "ci_id_token_sub_claim_components": [
+            "project_path",
+            "ref_type",
+            "ref"
+          ],
+          "build_git_strategy": "fetch",
+          "keep_latest_artifact": true,
+          "restrict_user_defined_variables": true,
+          "ci_pipeline_variables_minimum_override_role": "no_one_allowed",
+          "runner_token_expiration_interval": null,
+          "group_runners_enabled": true,
+          "resource_group_default_process_mode": "unordered",
+          "auto_cancel_pending_pipelines": "enabled",
+          "build_timeout": 3600,
+          "auto_devops_enabled": false,
+          "auto_devops_deploy_strategy": "continuous",
+          "ci_push_repository_for_job_token_allowed": false,
+          "protect_merge_request_pipelines": true,
+          "ci_display_pipeline_variables": false,
+          "ci_skip_branch_pipelines_for_mrs": false,
+          "ci_config_path": "",
+          "public_jobs": true,
+          "shared_with_groups": [],
+          "only_allow_merge_if_pipeline_succeeds": true,
+          "allow_merge_on_skipped_pipeline": null,
+          "request_access_enabled": true,
+          "only_allow_merge_if_all_discussions_are_resolved": false,
+          "remove_source_branch_after_merge": true,
+          "printing_merge_request_link_enabled": true,
+          "merge_method": "merge",
+          "squash_option": "default_off",
+          "automatic_rebase_enabled": false,
+          "enforce_auth_checks_on_uploads": true,
+          "suggestion_commit_message": null,
+          "merge_commit_template": null,
+          "squash_commit_template": null,
+          "mr_default_title_template": null,
+          "issue_branch_template": null,
+          "warn_about_potentially_unwanted_characters": true,
+          "autoclose_referenced_issues": true,
+          "max_artifacts_size": null,
+          "approvals_before_merge": 0,
+          "mirror": false,
+          "external_authorization_classification_label": "",
+          "requirements_enabled": false,
+          "requirements_access_level": "enabled",
+          "security_and_compliance_enabled": true,
+          "compliance_frameworks": [],
+          "issues_template": null,
+          "merge_requests_template": null,
+          "ci_restrict_pipeline_cancellation_role": "developer",
+          "merge_pipelines_enabled": false,
+          "merge_trains_enabled": false,
+          "merge_trains_skip_train_allowed": false,
+          "merge_train_enforcement": "allow_bypass",
+          "max_pipelines_per_merge_train": null,
+          "allow_pipeline_trigger_approve_deployment": false,
+          "auto_duo_code_review_enabled": true,
+          "reviewer_assignment_strategy": "disabled",
+          "duo_remote_flows_enabled": true,
+          "duo_foundational_flows_enabled": true,
+          "duo_scheduled_automations_enabled": true,
+          "web_based_commit_signing_enabled": false,
+          "merge_request_title_regex": null,
+          "merge_request_title_regex_description": null
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.push_rules.get",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/push_rule?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "29"
+        ],
+        "Ratelimit-Remaining": [
+          "1971"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "id": 90000006,
+        "project_id": 90000017,
+        "created_at": "2026-12-11T15:20:43.958Z",
+        "commit_message_regex": "",
+        "commit_message_negative_regex": null,
+        "branch_name_regex": null,
+        "deny_delete_tag": false,
+        "member_check": false,
+        "prevent_secrets": false,
+        "author_email_regex": "",
+        "file_name_regex": "",
+        "max_file_size": 0,
+        "commit_committer_check": null,
+        "commit_committer_name_check": false,
+        "reject_unsigned_commits": true,
+        "reject_non_dco_commits": null
+      }
+    },
+    {
+      "operation": "gitlab.protected_branches.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/protected_branches?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000017/protected_branches?id=90000017&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000017/protected_branches?id=90000017&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "30"
+        ],
+        "Ratelimit-Remaining": [
+          "1970"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 900000009,
+          "name": "main",
+          "push_access_levels": [
+            {
+              "id": 900000013,
+              "access_level": 0,
+              "access_level_description": "No one",
+              "deploy_key_id": null,
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "merge_access_levels": [
+            {
+              "id": 900000011,
+              "access_level": 40,
+              "access_level_description": "Maintainers",
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "allow_force_push": false,
+          "unprotect_access_levels": [
+            {
+              "id": 900000004,
+              "access_level": 40,
+              "access_level_description": "Maintainers",
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "code_owner_approval_required": true,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.approval_settings.get",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/approvals?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "31"
+        ],
+        "Ratelimit-Remaining": [
+          "1969"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "approvers": [],
+        "approver_groups": [],
+        "approvals_before_merge": 0,
+        "reset_approvals_on_push": true,
+        "selective_code_owner_removals": false,
+        "disable_overriding_approvers_per_merge_request": true,
+        "merge_requests_author_approval": false,
+        "merge_requests_disable_committers_approval": true,
+        "require_password_to_approve": false,
+        "require_reauthentication_to_approve": false
+      }
+    },
+    {
+      "operation": "gitlab.approval_rules.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/approval_rules?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000017/approval_rules?id=90000017&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000017/approval_rules?id=90000017&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "32"
+        ],
+        "Ratelimit-Remaining": [
+          "1968"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000018,
+          "name": "One approval",
+          "rule_type": "any_approver",
+          "eligible_approvers": [],
+          "approvals_required": 1,
+          "users": [],
+          "groups": [],
+          "contains_hidden_groups": false,
+          "report_type": null,
+          "protected_branches": [
+            {
+              "id": 900000009,
+              "name": "main",
+              "push_access_levels": [
+                {
+                  "id": 900000013,
+                  "access_level": 0,
+                  "access_level_description": "No one",
+                  "deploy_key_id": null,
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "merge_access_levels": [
+                {
+                  "id": 900000011,
+                  "access_level": 40,
+                  "access_level_description": "Maintainers",
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "allow_force_push": false,
+              "unprotect_access_levels": [
+                {
+                  "id": 900000004,
+                  "access_level": 40,
+                  "access_level_description": "Maintainers",
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "code_owner_approval_required": true,
+              "inherited": false
+            }
+          ],
+          "applies_to_all_protected_branches": true
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.push_rules.get",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/push_rule?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "33"
+        ],
+        "Ratelimit-Remaining": [
+          "1967"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "id": 90000007,
+        "project_id": 90000016,
+        "created_at": "2026-12-11T16:24:55.344Z",
+        "commit_message_regex": null,
+        "commit_message_negative_regex": null,
+        "branch_name_regex": null,
+        "deny_delete_tag": null,
+        "member_check": false,
+        "prevent_secrets": false,
+        "author_email_regex": null,
+        "file_name_regex": null,
+        "max_file_size": 0,
+        "commit_committer_check": null,
+        "commit_committer_name_check": false,
+        "reject_unsigned_commits": true,
+        "reject_non_dco_commits": null
+      }
+    },
+    {
+      "operation": "gitlab.protected_branches.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/protected_branches?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000016/protected_branches?id=90000016&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000016/protected_branches?id=90000016&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "34"
+        ],
+        "Ratelimit-Remaining": [
+          "1966"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 900000008,
+          "name": "main",
+          "push_access_levels": [
+            {
+              "id": 900000012,
+              "access_level": 0,
+              "access_level_description": "No one",
+              "deploy_key_id": null,
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "merge_access_levels": [
+            {
+              "id": 900000010,
+              "access_level": 40,
+              "access_level_description": "Maintainers",
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "allow_force_push": false,
+          "unprotect_access_levels": [
+            {
+              "id": 900000003,
+              "access_level": 40,
+              "access_level_description": "Maintainers",
+              "user_id": null,
+              "group_id": null
+            }
+          ],
+          "code_owner_approval_required": true,
+          "inherited": false
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.approval_settings.get",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/approvals?",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "35"
+        ],
+        "Ratelimit-Remaining": [
+          "1965"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "approvers": [],
+        "approver_groups": [],
+        "approvals_before_merge": 0,
+        "reset_approvals_on_push": true,
+        "selective_code_owner_removals": false,
+        "disable_overriding_approvers_per_merge_request": true,
+        "merge_requests_author_approval": false,
+        "merge_requests_disable_committers_approval": true,
+        "require_password_to_approve": false,
+        "require_reauthentication_to_approve": false
+      }
+    },
+    {
+      "operation": "gitlab.approval_rules.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/approval_rules?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000016/approval_rules?id=90000016&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000016/approval_rules?id=90000016&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "36"
+        ],
+        "Ratelimit-Remaining": [
+          "1964"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000019,
+          "name": "One approval",
+          "rule_type": "any_approver",
+          "eligible_approvers": [],
+          "approvals_required": 1,
+          "users": [],
+          "groups": [],
+          "contains_hidden_groups": false,
+          "report_type": null,
+          "protected_branches": [
+            {
+              "id": 900000008,
+              "name": "main",
+              "push_access_levels": [
+                {
+                  "id": 900000012,
+                  "access_level": 0,
+                  "access_level_description": "No one",
+                  "deploy_key_id": null,
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "merge_access_levels": [
+                {
+                  "id": 900000010,
+                  "access_level": 40,
+                  "access_level_description": "Maintainers",
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "allow_force_push": false,
+              "unprotect_access_levels": [
+                {
+                  "id": 900000003,
+                  "access_level": 40,
+                  "access_level_description": "Maintainers",
+                  "user_id": null,
+                  "group_id": null
+                }
+              ],
+              "code_owner_approval_required": true,
+              "inherited": false
+            }
+          ],
+          "applies_to_all_protected_branches": true
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.group_members.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/members/all?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/members/all?id=acme&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/members/all?id=acme&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "37"
+        ],
+        "Ratelimit-Remaining": [
+          "1963"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "2"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000014,
+          "username": "member-1",
+          "public_email": null,
+          "name": "Example Name 1",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://secure.gravatar.com/avatar/0000000000000000000000000000000000000000000000000000000000000000?s=80\u0026d=identicon",
+          "web_url": "https://gitlab.com/member-1",
+          "access_level": 50,
+          "created_at": "2026-12-11T14:59:31.163Z",
+          "expires_at": null,
+          "two_factor_enabled": true,
+          "membership_state": "active"
+        },
+        {
+          "id": 90000015,
+          "username": "group_9_bot_1",
+          "public_email": null,
+          "name": "epack-collector",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://secure.gravatar.com/avatar/0000000000000000000000000000000000000000000000000000000000000000?s=80\u0026d=identicon",
+          "web_url": "https://gitlab.com/group_9_bot_1",
+          "access_level": 50,
+          "created_at": "2026-12-11T15:36:37.939Z",
+          "expires_at": null,
+          "two_factor_enabled": false,
+          "membership_state": "active"
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.deploy_keys.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/deploy_keys?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000017/deploy_keys?id=90000017&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000017/deploy_keys?id=90000017&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "38"
+        ],
+        "Ratelimit-Remaining": [
+          "1962"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.deploy_keys.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/deploy_keys?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000016/deploy_keys?id=90000016&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000016/deploy_keys?id=90000016&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "39"
+        ],
+        "Ratelimit-Remaining": [
+          "1961"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.group_hooks.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/hooks?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/hooks?id=acme&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/hooks?id=acme&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "40"
+        ],
+        "Ratelimit-Remaining": [
+          "1960"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.project_hooks.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/hooks?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000017/hooks?id=90000017&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000017/hooks?id=90000017&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "41"
+        ],
+        "Ratelimit-Remaining": [
+          "1959"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.project_hooks.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/hooks?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000016/hooks?id=90000016&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000016/hooks?id=90000016&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "42"
+        ],
+        "Ratelimit-Remaining": [
+          "1958"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.group_runners.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/runners?page=1&per_page=100&type=group_type",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/runners?id=acme&page=1&per_page=100&type=group_type>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/runners?id=acme&page=1&per_page=100&type=group_type>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "43"
+        ],
+        "Ratelimit-Remaining": [
+          "1957"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.billable_members.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/billable_members?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/billable_members?id=acme&page=1&per_page=100>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/billable_members?id=acme&page=1&per_page=100>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "44"
+        ],
+        "Ratelimit-Remaining": [
+          "1956"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000014,
+          "username": "member-1",
+          "public_email": null,
+          "name": "Example Name 1",
+          "state": "active",
+          "locked": false,
+          "avatar_url": "https://secure.gravatar.com/avatar/0000000000000000000000000000000000000000000000000000000000000000?s=80\u0026d=identicon",
+          "web_url": "https://gitlab.com/member-1",
+          "email": null,
+          "last_activity_on": "2026-12-11",
+          "membership_type": "group_member",
+          "removable": true,
+          "created_at": "2026-12-11T14:55:55.558Z",
+          "is_last_owner": true,
+          "last_login_at": "2026-12-11T15:59:33.032Z"
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.group_access_tokens.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/access_tokens?page=1&per_page=100&state=active",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/groups/acme/access_tokens?id=acme&page=1&per_page=100&state=active>; rel=\"first\", <https://gitlab.com/api/v4/groups/acme/access_tokens?id=acme&page=1&per_page=100&state=active>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "45"
+        ],
+        "Ratelimit-Remaining": [
+          "1955"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "1"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": [
+        {
+          "id": 90000005,
+          "name": "epack-collector",
+          "revoked": false,
+          "created_at": "2026-12-11T15:36:38.043Z",
+          "description": null,
+          "scopes": [
+            "read_api"
+          ],
+          "user_id": 90000015,
+          "last_used_at": "2026-12-11T16:27:33.960Z",
+          "last_used_ips": [
+            "192.0.2.1"
+          ],
+          "active": true,
+          "granular": false,
+          "expires_at": "2027-12-10",
+          "access_level": 50,
+          "resource_type": "group",
+          "resource_id": 900000001
+        }
+      ]
+    },
+    {
+      "operation": "gitlab.project_access_tokens.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/access_tokens?page=1&per_page=100&state=active",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000017/access_tokens?id=90000017&page=1&per_page=100&state=active>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000017/access_tokens?id=90000017&page=1&per_page=100&state=active>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "46"
+        ],
+        "Ratelimit-Remaining": [
+          "1954"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.project_access_tokens.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/access_tokens?page=1&per_page=100&state=active",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Link": [
+          "<https://gitlab.com/api/v4/projects/90000016/access_tokens?id=90000016&page=1&per_page=100&state=active>; rel=\"first\", <https://gitlab.com/api/v4/projects/90000016/access_tokens?id=90000016&page=1&per_page=100&state=active>; rel=\"last\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "47"
+        ],
+        "Ratelimit-Remaining": [
+          "1953"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ],
+        "X-Next-Page": [
+          ""
+        ],
+        "X-Page": [
+          "1"
+        ],
+        "X-Per-Page": [
+          "100"
+        ],
+        "X-Prev-Page": [
+          ""
+        ],
+        "X-Total": [
+          "0"
+        ],
+        "X-Total-Pages": [
+          "1"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.group_integrations.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/groups/acme/integrations?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "48"
+        ],
+        "Ratelimit-Remaining": [
+          "1952"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.project_integrations.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000017/integrations?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "49"
+        ],
+        "Ratelimit-Remaining": [
+          "1951"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.project_integrations.list",
+      "method": "GET",
+      "url": "https://gitlab.com/api/v4/projects/90000016/integrations?page=1&per_page=100",
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "50"
+        ],
+        "Ratelimit-Remaining": [
+          "1950"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": []
+    },
+    {
+      "operation": "gitlab.graphql.security_scanners",
+      "method": "POST",
+      "url": "https://gitlab.com/api/graphql?",
+      "request_body": {
+        "operationName": "GitLabSecurityScanners",
+        "query": "query GitLabSecurityScanners($ids: [ID!], $after: String) {\n  projects(ids: $ids, first: 50, after: $after) {\n    nodes { id securityScanners { available pipelineRun } }\n    pageInfo { hasNextPage endCursor }\n  }\n}",
+        "variables": {
+          "after": null,
+          "ids": [
+            "gid://gitlab/Project/90000016",
+            "gid://gitlab/Project/90000017"
+          ]
+        }
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json; charset=utf-8"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "51"
+        ],
+        "Ratelimit-Remaining": [
+          "1949"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "data": {
+          "projects": {
+            "nodes": [
+              {
+                "id": "gid://gitlab/Project/90000017",
+                "securityScanners": {
+                  "available": [],
+                  "pipelineRun": [
+                    "SAST",
+                    "SECRET_DETECTION"
+                  ]
+                }
+              },
+              {
+                "id": "gid://gitlab/Project/90000016",
+                "securityScanners": {
+                  "available": [],
+                  "pipelineRun": [
+                    "SAST",
+                    "SECRET_DETECTION"
+                  ]
+                }
+              }
+            ],
+            "pageInfo": {
+              "hasNextPage": false,
+              "endCursor": "eyJpZCI6IjkwMTk3NzIzIn0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation": "gitlab.graphql.vulnerabilities",
+      "method": "POST",
+      "url": "https://gitlab.com/api/graphql?",
+      "request_body": {
+        "operationName": "GitLabVulnerabilities",
+        "query": "query GitLabVulnerabilities($group: ID!, $after: String) {\n  group(fullPath: $group) {\n    vulnerabilitySeveritiesCount(state: [DETECTED, CONFIRMED]) { critical }\n    vulnerabilities(state: [DETECTED, CONFIRMED], reportType: [DEPENDENCY_SCANNING, SAST, SECRET_DETECTION], severity: [CRITICAL, HIGH, MEDIUM, LOW], first: 100, after: $after) {\n      nodes { reportType severity detectedAt project { id } }\n      pageInfo { hasNextPage endCursor }\n    }\n  }\n}",
+        "variables": {
+          "after": null,
+          "group": "acme"
+        }
+      },
+      "status": 200,
+      "header": {
+        "Content-Type": [
+          "application/json; charset=utf-8"
+        ],
+        "Etag": [
+          "W/\"etag\""
+        ],
+        "Ratelimit-Limit": [
+          "2000"
+        ],
+        "Ratelimit-Name": [
+          "throttle_authenticated_api"
+        ],
+        "Ratelimit-Observed": [
+          "52"
+        ],
+        "Ratelimit-Remaining": [
+          "1948"
+        ],
+        "Ratelimit-Reset": [
+          "1797006480"
+        ]
+      },
+      "body": {
+        "data": {
+          "group": {
+            "vulnerabilitySeveritiesCount": null,
+            "vulnerabilities": {
+              "nodes": [],
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

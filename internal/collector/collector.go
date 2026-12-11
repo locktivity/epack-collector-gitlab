@@ -32,6 +32,9 @@ type GitLabClient interface {
 	ListGroupAuditEvents(ctx context.Context, groupID string, since time.Time) ([]gitlab.AuditEvent, error)
 	ListGroupAccessTokens(ctx context.Context, groupID string) ([]gitlab.AccessToken, error)
 	ListProjectAccessTokens(ctx context.Context, projectID int) ([]gitlab.AccessToken, error)
+	GetPushRule(ctx context.Context, projectID int) (*gitlab.PushRule, error)
+	ListGroupIntegrations(ctx context.Context, groupID string) ([]gitlab.Integration, error)
+	ListProjectIntegrations(ctx context.Context, projectID int) ([]gitlab.Integration, error)
 	ListSecurityScanners(ctx context.Context, projectIDs []int) (map[int]gitlab.SecurityScanners, error)
 	ListGroupVulnerabilities(ctx context.Context, fullPath string) (*gitlab.Vulnerabilities, error)
 }
@@ -66,6 +69,10 @@ type reads struct {
 	groupTokens    []gitlab.AccessToken
 	groupTokensErr error
 	projectTokens  projectLists[gitlab.AccessToken]
+
+	groupIntegrations    []gitlab.Integration
+	groupIntegrationsErr error
+	projectIntegrations  projectLists[gitlab.Integration]
 
 	scanners       map[int]gitlab.SecurityScanners
 	scannersFailed int
@@ -200,6 +207,7 @@ func (c *Collector) Collect(ctx context.Context, level componentsdk.Level) (*Gro
 		c.readBillableMembers(ctx)
 		c.readMemberRoles(ctx)
 		c.readAccessTokens(ctx, included, projectsErr)
+		c.readIntegrations(ctx, included, projectsErr)
 	}
 	if c.config.VulnScanning && projectsErr == nil {
 		c.readVulnerabilities(ctx, groupPath(group, c.config.Group), included)
@@ -294,6 +302,7 @@ func (c *Collector) leaveOutProjects(err error, level componentsdk.Level) {
 		"/posture/branch_protection_coverage", "/posture/security_features_coverage",
 		"/branch_protection_rules/merge_request_required", "/branch_protection_rules/approving_reviews",
 		"/branch_protection_rules/code_owner_approval", "/branch_protection_rules/no_force_push",
+		"/branch_protection_rules/signed_commits",
 		"/security_features/secret_push_protection", "/security_features/pipeline_required")
 	if level.AtLeast(componentsdk.LevelAudit) {
 		c.gaps.leaveOut(err, "/projects", "/webhooks/project_count", "/deploy_keys")
@@ -326,6 +335,7 @@ type projectMetrics struct {
 	approvingReviews     int
 	secretPushProtection int
 	pipelineRequired     int
+	signedCommits        int
 
 	branchUnknown     int
 	branchErr         error
@@ -335,6 +345,8 @@ type projectMetrics struct {
 	pipelineUnknown   int
 	pipelineErr       error
 	featuresUnknown   int
+	signedUnknown     int
+	signedErr         error
 
 	results map[int]*projectResult
 }
@@ -361,6 +373,7 @@ func (c *Collector) computeMetrics(ctx context.Context, projects []gitlab.Projec
 		}
 		r := &projectResult{}
 		m.results[proj.ID] = r
+		m.countSignedCommits(c.client.GetPushRule(ctx, proj.ID))
 
 		branches, err := c.client.ListProtectedBranches(ctx, proj.ID)
 		if err != nil {
@@ -408,6 +421,18 @@ func (m *projectMetrics) countFeatures(proj gitlab.Project) {
 	}
 	if secretPush == nil || pipeline == nil {
 		m.featuresUnknown++
+	}
+}
+
+// countSignedCommits counts a project whose push rule rejects unsigned
+// commits, which applies to every branch, the default one included.
+func (m *projectMetrics) countSignedCommits(rule *gitlab.PushRule, err error) {
+	switch {
+	case err != nil:
+		m.signedUnknown++
+		m.signedErr = firstError(m.signedErr, err)
+	case rule.RejectUnsignedCommits != nil && *rule.RejectUnsignedCommits:
+		m.signedCommits++
 	}
 }
 
@@ -511,6 +536,7 @@ func (c *Collector) fillProjectMetrics(posture *GroupPosture, m *projectMetrics,
 		mergeRequestRequired: m.mergeRequestRequired,
 		approvingReviews:     m.approvingReviews,
 		pipelineRequired:     m.pipelineRequired,
+		signedCommits:        m.signedCommits,
 	}
 
 	if m.branchUnknown > 0 {
@@ -527,6 +553,11 @@ func (c *Collector) fillProjectMetrics(posture *GroupPosture, m *projectMetrics,
 		c.gaps.partial(m.approvingUnknown, m.approvingErr, "/branch_protection_rules/approving_reviews")
 	} else {
 		posture.BranchProtectionRules.ApprovingReviews = percent(m.approvingReviews, included)
+	}
+	if m.signedUnknown > 0 {
+		c.gaps.partial(m.signedUnknown, m.signedErr, "/branch_protection_rules/signed_commits")
+	} else {
+		posture.BranchProtectionRules.SignedCommits = percent(m.signedCommits, included)
 	}
 
 	var featuresErr error

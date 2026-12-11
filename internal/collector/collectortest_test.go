@@ -1,7 +1,10 @@
 package collector
 
 import (
+	"errors"
+	"io/fs"
 	"net/http"
+	"path/filepath"
 	"testing"
 
 	"github.com/locktivity/epack/componentsdk"
@@ -24,6 +27,9 @@ var kitOperations = []string{
 	"gitlab.group_audit_events.list",
 	"gitlab.group_access_tokens.list",
 	"gitlab.project_access_tokens.list",
+	"gitlab.push_rules.get",
+	"gitlab.group_integrations.list",
+	"gitlab.project_integrations.list",
 	"gitlab.graphql.security_scanners",
 	"gitlab.graphql.vulnerabilities",
 }
@@ -44,12 +50,11 @@ const kitWaiverExpires = "2027-12-10"
 const kitRepeatsGaps = "The diagnostics and unavailable_sources repeat the run's gaps in text, so a fault changes them as it should."
 
 // kitWaivers keeps the diagnostics that readers parse out of the value
-// comparison, and declares that no sandbox recording is replayed yet.
+// comparison.
 func kitWaivers() []collectortest.Waiver {
 	return []collectortest.Waiver{
 		{Check: collectortest.WaiveIgnore, Subject: DetailedPath + " /diagnostics", Reason: kitRepeatsGaps, Expires: kitWaiverExpires},
 		{Check: collectortest.WaiveIgnore, Subject: NormalizedPath + " /unavailable_sources", Reason: kitRepeatsGaps, Expires: kitWaiverExpires},
-		{Check: collectortest.WaiveRecording, Subject: "gitlab", Reason: "The suites build GitLab's answers by hand; no sandbox recording is replayed yet.", Expires: kitWaiverExpires},
 	}
 }
 
@@ -63,6 +68,8 @@ const (
 	docsApprovals    = "https://docs.gitlab.com/api/merge_request_approvals/"
 	docsAuditEvents  = "https://docs.gitlab.com/api/audit_events/"
 	docsGraphQL      = "https://docs.gitlab.com/api/graphql/reference/"
+	docsPushRules    = "https://docs.gitlab.com/api/project_push_rules/"
+	docsIntegrations = "https://docs.gitlab.com/api/project_integrations/"
 )
 
 // kitOmissions are the fields GitLab leaves out, or sends as null, to mean
@@ -81,6 +88,7 @@ var kitOmissions = []collectortest.Omission{
 	{Operation: "gitlab.projects.list", Field: "/*/secret_push_protection_enabled", Reason: "GitLab sends secret_push_protection_enabled only with Ultimate, to the Developer role and above, so the collector leaves the share out with a gap that says why: " + docsProjects},
 	{Operation: "gitlab.protected_branches.list", Field: "/*/code_owner_approval_required", Reason: "GitLab sends code_owner_approval_required only with Premium and Ultimate, where code owner approval exists, so without it no branch requires it: " + docsBranches},
 	{Operation: "gitlab.approval_rules.list", Field: "/*/protected_branches", Reason: "An approval rule with no protected branches applies to every branch of the project: " + docsApprovals},
+	{Operation: "gitlab.push_rules.get", Field: "/reject_unsigned_commits", Reason: "GitLab sends reject_unsigned_commits as null when the push rule allows unsigned commits: " + docsPushRules},
 	{Operation: "gitlab.group_audit_events.list", Field: "/*/details/custom_message", Reason: "GitLab writes custom_message only for the audit events that have one, and the rest count under unknown: " + docsAuditEvents},
 	{Operation: "gitlab.graphql.vulnerabilities", Field: "/data/group/vulnerabilitySeveritiesCount", Reason: "GitLab sends vulnerabilitySeveritiesCount as null when the token cannot read the group's vulnerability report, so the collector leaves the findings out with a gap that says why: " + docsGraphQL},
 }
@@ -100,6 +108,8 @@ var kitPopulations = []collectortest.Population{
 	{Operation: "gitlab.deploy_keys.list", List: "/", Reason: "GitLab lists every deploy key enabled in the project, so an empty list is a project with none: " + docsDeployKeys},
 	{Operation: "gitlab.group_access_tokens.list", List: "/", Reason: "GitLab lists every active access token of the group, so an empty list is a group with none: " + docsAccessTokens},
 	{Operation: "gitlab.project_access_tokens.list", List: "/", Reason: "GitLab lists every active access token of the project, so an empty list is a project with none: " + docsAccessTokens},
+	{Operation: "gitlab.group_integrations.list", List: "/", Reason: "GitLab lists every active integration of the group, so an empty list is a group with none: https://docs.gitlab.com/api/group_integrations/"},
+	{Operation: "gitlab.project_integrations.list", List: "/", Reason: "GitLab lists every active integration of the project, so an empty list is a project with none: " + docsIntegrations},
 	{Operation: "gitlab.group_runners.list", List: "/", Reason: "GitLab lists every group runner available to the group, so an empty list is a group with none."},
 	{Operation: "gitlab.group_audit_events.list", List: "/", Reason: "GitLab lists every audit event in the window, so an empty list is a week with none: " + docsAuditEvents},
 	{Operation: "gitlab.graphql.security_scanners", List: "/data/projects/nodes/*/securityScanners/pipelineRun", Reason: "pipelineRun lists the scanners whose jobs succeeded in the latest default branch pipeline, so an empty list is a project where none ran: " + docsGraphQL},
@@ -132,7 +142,7 @@ func TestCollectorKit(t *testing.T) {
 		Config:  kitConfig(),
 		Secrets: kitSecrets(),
 		Clock:   kitNow,
-		Scenarios: []collectortest.Scenario{
+		Scenarios: append([]collectortest.Scenario{
 			{
 				Name:      "clean",
 				Responses: kitResponses(kitCleanTenant(), kitBase),
@@ -145,6 +155,7 @@ func TestCollectorKit(t *testing.T) {
 						"/branch_protection_rules/merge_request_required": 25,
 						"/branch_protection_rules/approving_reviews":      50,
 						"/branch_protection_rules/no_force_push":          25,
+						"/branch_protection_rules/signed_commits":         25,
 						"/security_features/secret_push_protection":       75,
 						"/members/per_member/3/two_factor_enabled":        nil,
 						"/webhooks/project_count":                         2,
@@ -154,6 +165,7 @@ func TestCollectorKit(t *testing.T) {
 					NormalizedPath: {
 						"/repo_coverage_pct":                       80,
 						"/branch_protection/approving_reviews_pct": 50,
+						"/branch_protection/signed_commits_pct":    25,
 						"/org_security/two_factor_required":        true,
 						"/security_features/vuln_alerts_pct":       25,
 						"/security_features/code_scanning_pct":     50,
@@ -188,7 +200,8 @@ func TestCollectorKit(t *testing.T) {
 						"/root/root_mfa_account_count":         0,
 						"/root/root_mfa_coverage_pct":          nil,
 						"/root/root_access_keys_present":       false,
-						"/connected_apps":                      collectortest.Absent,
+						"/connected_apps/apps_present":         true,
+						"/connected_apps/app_count":            3,
 					},
 					VulnPath: {
 						"/scanners/0/scanner":                "dependency_scanning",
@@ -248,6 +261,8 @@ func TestCollectorKit(t *testing.T) {
 						"/credentials/credential_count":        0,
 						"/credentials/never_expiring_pct":      nil,
 						"/root/root_accounts_present":          false,
+						"/connected_apps/apps_present":         false,
+						"/connected_apps/app_count":            0,
 					},
 					VulnPath: {
 						"/scanners/0/resources_present":     false,
@@ -342,6 +357,11 @@ func TestCollectorKit(t *testing.T) {
 						"/branch_protection_rules/merge_request_required": 25,
 						"/webhooks/group_count":                           nil,
 						"/audit_log":                                      nil,
+						"/branch_protection_rules/signed_commits":         nil,
+					},
+					NormalizedPath: {
+						"/branch_protection/signed_commits_pct":              collectortest.Absent,
+						"/branch_protection/signed_commits_repository_count": collectortest.Absent,
 					},
 				},
 			},
@@ -435,7 +455,7 @@ func TestCollectorKit(t *testing.T) {
 					},
 				},
 			},
-		},
+		}, kitRecordings(t, "gitlab-compliant", "gitlab-noncompliant")...),
 		Required:    []string{"gitlab.groups.get"},
 		Semantics:   kitSemantics,
 		Waivers:     kitWaivers(),
@@ -482,4 +502,24 @@ func TestCollectorKitSelfManaged(t *testing.T) {
 			collectortest.Waiver{Check: "sensitivity", Reason: kitSelfManagedReason, Expires: kitWaiverExpires},
 		),
 	})
+}
+
+// kitRecordings loads the scenarios TestRecord in record_test.go records
+// from the gitlab sandboxes, and logs each one not recorded yet.
+func kitRecordings(t *testing.T, names ...string) []collectortest.Scenario {
+	t.Helper()
+	var out []collectortest.Scenario
+	for _, name := range names {
+		path := filepath.Join("testdata", "recordings", name+".json")
+		sc, err := collectortest.LoadScenario(path)
+		switch {
+		case errors.Is(err, fs.ErrNotExist):
+			t.Logf("no recording at %s yet", path)
+		case err != nil:
+			t.Fatal(err)
+		default:
+			out = append(out, sc)
+		}
+	}
+	return out
 }

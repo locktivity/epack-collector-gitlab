@@ -44,6 +44,11 @@ type kitTenant struct {
 
 	groupTokens   []gitlab.AccessToken
 	projectTokens map[int][]gitlab.AccessToken
+	// pushRules are the projects' push rules. A project not in the map has
+	// none, which GitLab answers as null.
+	pushRules           map[int]*gitlab.PushRule
+	groupIntegrations   []gitlab.Integration
+	projectIntegrations map[int][]gitlab.Integration
 	// scanners holds each project's securityScanners for the GraphQL API.
 	scanners map[int]kitScanners
 	// vulnPages are the pages of the group's open vulnerabilities. A nil
@@ -201,6 +206,17 @@ func kitCleanTenant() kitTenant {
 			{ID: 52, UserID: 8, Scopes: []string{"read_api"}, Active: true, AccessLevel: 20, CreatedAt: day(2025, 12, 1), ExpiresAt: &gitlab.Date{Time: *day(2026, 11, 30)}},
 			{ID: 53, UserID: 9, Scopes: []string{"api"}, Revoked: true, AccessLevel: 50, CreatedAt: day(2025, 1, 1), ExpiresAt: &gitlab.Date{Time: *day(2026, 1, 1)}},
 		},
+		// docs has no push rule, and web's leaves unsigned commits allowed.
+		pushRules: map[int]*gitlab.PushRule{
+			10: {ID: 81, RejectUnsignedCommits: boolPtr(true)},
+			11: {ID: 82},
+		},
+		// api lists the Slack integration it takes from the group, and its
+		// own Jira integration.
+		groupIntegrations: []gitlab.Integration{{ID: 71, Slug: "slack", Title: "Slack notifications"}, {ID: 73, Slug: "datadog", Title: "Datadog"}},
+		projectIntegrations: map[int][]gitlab.Integration{
+			10: {{ID: 71, Slug: "slack", Title: "Slack notifications"}, {ID: 72, Slug: "jira", Title: "Jira"}},
+		},
 		projectTokens: map[int][]gitlab.AccessToken{
 			10: {{ID: 61, UserID: 10, Scopes: []string{"read_repository", "write_repository"}, Active: true, AccessLevel: 30, CreatedAt: day(2026, 8, 1), LastUsedAt: day(2026, 6, 1), ExpiresAt: &gitlab.Date{Time: *day(2027, 7, 31)}}},
 		},
@@ -246,6 +262,8 @@ func kitEmptyTenant() kitTenant {
 		auditEvents:   []gitlab.AuditEvent{},
 		groupTokens:   []gitlab.AccessToken{},
 		vulnPages:     [][]kitVuln{{}},
+
+		groupIntegrations: []gitlab.Integration{},
 	}
 }
 
@@ -352,11 +370,13 @@ func kitResponses(t kitTenant, base string) []collectortest.Response {
 			projectURL := fmt.Sprintf("%s/projects/%d", base, p.ID)
 			responses = append(responses,
 				kitList(projectURL+"/hooks", orEmpty(t.projectHooks[p.ID])),
-				kitList(projectURL+"/deploy_keys", orEmpty(t.deployKeys[p.ID])))
+				kitList(projectURL+"/deploy_keys", orEmpty(t.deployKeys[p.ID])),
+				kitList(projectURL+"/integrations", orEmpty(t.projectIntegrations[p.ID])))
 			if p.DefaultBranch == "" {
 				continue
 			}
 			responses = append(responses,
+				collectortest.Response{URL: projectURL + "/push_rule", Body: kitJSON(t.pushRules[p.ID])},
 				kitList(projectURL+"/protected_branches", orEmpty(t.branches[p.ID])),
 				collectortest.Response{URL: projectURL + "/approvals", Body: kitJSON(t.approvals[p.ID])},
 				kitList(projectURL+"/approval_rules", orEmpty(t.rules[p.ID])))
@@ -374,6 +394,7 @@ func kitResponses(t kitTenant, base string) []collectortest.Response {
 	responses = append(responses, kitGraphQLResponses(t, base)...)
 	return append(responses,
 		kitList(groupURL+"/hooks", t.groupHooks),
+		kitList(groupURL+"/integrations", orEmpty(t.groupIntegrations)),
 		kitList(groupURL+"/runners?type=group_type", t.runners),
 		kitList(groupURL+"/audit_events?created_after="+kitNow.AddDate(0, 0, -auditLogWindowDays).Format(time.RFC3339), t.auditEvents))
 }
@@ -536,8 +557,9 @@ func kitRedirectResponses(origin string) []collectortest.Response {
 }
 
 // kitFreeEditionResponses answer as GitLab Free does for the Premium
-// endpoints the collector reads: as routes it does not have. The
-// vulnerability report needs Ultimate, as on Premium.
+// endpoints the collector reads: as routes it does not have. The push rule
+// answers a 404 that names nothing. The vulnerability report needs
+// Ultimate, as on Premium.
 func kitFreeEditionResponses() []collectortest.Response {
 	responses := kitResponses(kitPremiumTenant(), kitBase)
 	missing := func(url string) collectortest.Response {
@@ -549,6 +571,9 @@ func kitFreeEditionResponses() []collectortest.Response {
 	for _, id := range []int{10, 11, 12} {
 		responses = replaceResponse(responses, missing(fmt.Sprintf("%s/projects/%d/approvals", kitBase, id)))
 		responses = replaceResponse(responses, missing(fmt.Sprintf("%s/projects/%d/approval_rules?per_page=100&page=1", kitBase, id)))
+		responses = replaceResponse(responses, collectortest.Response{
+			URL: fmt.Sprintf("%s/projects/%d/push_rule", kitBase, id), Status: http.StatusNotFound, Body: `{"message":"404 Not Found"}`,
+		})
 	}
 	return responses
 }
@@ -580,6 +605,7 @@ func kitOverTheCapsResponses() []collectortest.Response {
 		{Operation: "gitlab.project_hooks.list", Body: "[]"},
 		{Operation: "gitlab.deploy_keys.list", Body: "[]"},
 		{Operation: "gitlab.project_access_tokens.list", Body: "[]"},
+		{Operation: "gitlab.project_integrations.list", Body: "[]"},
 		{Operation: "gitlab.graphql.security_scanners", Body: kitJSON(map[string]any{"data": noProjects})},
 		{Operation: "gitlab.graphql.vulnerabilities", Body: kitJSON(map[string]any{"data": noVulns})},
 		{URL: groupURL, Body: kitJSON(kitGroupDetails())},
@@ -589,6 +615,7 @@ func kitOverTheCapsResponses() []collectortest.Response {
 	responses = append(responses, kitPages(groupURL+"/members/all", slices.Collect(slices.Chunk(members, 100)))...)
 	return append(responses,
 		kitList(groupURL+"/hooks", []gitlab.Webhook{}),
+		kitList(groupURL+"/integrations", []gitlab.Integration{}),
 		kitList(groupURL+"/runners?type=group_type", []gitlab.Runner{}),
 		kitList(groupURL+"/audit_events?created_after="+kitNow.AddDate(0, 0, -auditLogWindowDays).Format(time.RFC3339), []gitlab.AuditEvent{}))
 }

@@ -3,11 +3,13 @@ package collector
 import (
 	"encoding/json"
 	"errors"
+	"net/http"
 	"testing"
 	"time"
 
 	"github.com/locktivity/epack-collector-gitlab/internal/gitlab"
 	"github.com/locktivity/epack/componentsdk"
+	"github.com/locktivity/epack/componentsdk/collectortest"
 )
 
 // artifactData decodes the artifact at path from a run, or fails.
@@ -70,6 +72,7 @@ func TestAccessPosture_AppAccessChecksAtTrust(t *testing.T) {
 		{[]string{"root", "root_accounts_present"}, false},
 		{[]string{"root", "root_access_keys_present"}, false},
 		{[]string{"root", "root_mfa_coverage_pct"}, nil},
+		{[]string{"connected_apps", "apps_present"}, true},
 	}
 	for _, w := range want {
 		if got, ok := valueAt(data, w.keys...); !ok || got != w.want {
@@ -80,6 +83,7 @@ func TestAccessPosture_AppAccessChecksAtTrust(t *testing.T) {
 		{"members", "member_count"}, {"admins", "local_admin_count"}, {"credentials", "credential_count"},
 		{"members", "inactive_member_count"}, {"sign_in", "sso_required"},
 		{"root", "root_account_count"}, {"root", "root_mfa_account_count"},
+		{"connected_apps", "app_count"},
 	} {
 		if got, ok := valueAt(data, keys...); ok {
 			t.Errorf("%v = %v at trust, want it left out", keys, got)
@@ -87,7 +91,6 @@ func TestAccessPosture_AppAccessChecksAtTrust(t *testing.T) {
 	}
 	gaps := map[string]componentsdk.Code{
 		"/sign_in/sso_required":             componentsdk.CodeUnsupported,
-		"/connected_apps":                   componentsdk.CodeNotRead,
 		"/members/external_members_present": componentsdk.CodeNotRead,
 	}
 	for pointer, code := range gaps {
@@ -522,5 +525,29 @@ func TestCollectLeavesOutUnlistedKinds(t *testing.T) {
 		if !found {
 			t.Errorf("no not_shared gap on %s in %+v", schema, res.Result.Gaps)
 		}
+	}
+}
+
+// A group integration list that cannot be read leaves the count out. The
+// project's list still shows that an app is connected.
+func TestAccessPosture_ConnectedAppsWhenTheGroupListFails(t *testing.T) {
+	responses := replaceResponse(kitResponses(kitCleanTenant(), kitBase), collectortest.Response{
+		URL:    kitBase + "/groups/" + kitGroup + "/integrations?per_page=100&page=1",
+		Status: http.StatusForbidden,
+		Body:   `{"message":"403 Forbidden"}`,
+	})
+	res := runInProcess(kitConfig(), kitSecrets(), newReplay(t, responses))
+	if res.ExitCode != 0 {
+		t.Fatalf("run failed with exit %d: %s", res.ExitCode, res.Stderr)
+	}
+	data := artifactData(t, res, AccessPath)
+	if got, _ := valueAt(data, "connected_apps", "apps_present"); got != true {
+		t.Errorf("apps_present = %v, want true", got)
+	}
+	if got, ok := valueAt(data, "connected_apps", "app_count"); ok {
+		t.Errorf("app_count = %v, want it left out", got)
+	}
+	if g := resultGap(res, AccessPath, "/connected_apps/app_count"); g == nil || g.Code != componentsdk.CodePermissionDenied {
+		t.Errorf("gap at /connected_apps/app_count = %+v, want permission_denied", g)
 	}
 }

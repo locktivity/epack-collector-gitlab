@@ -14,8 +14,7 @@ import (
 )
 
 // AccessPosture is the normalized evidencepack/access-posture@v1 artifact
-// for the group. A section whose every value was left out is absent. The
-// connected apps section is absent with a not_read gap.
+// for the group. A section whose every value was left out is absent.
 type AccessPosture struct {
 	SchemaVersion string            `json:"schema_version"`
 	CollectedAt   string            `json:"collected_at"`
@@ -26,6 +25,15 @@ type AccessPosture struct {
 	Admins        AccessAdmins      `json:"admins,omitzero"`
 	Root          AccessRoot        `json:"root,omitzero"`
 	Credentials   AccessCredentials `json:"credentials,omitzero"`
+	ConnectedApps AccessApps        `json:"connected_apps,omitzero"`
+}
+
+// AccessApps counts the services connected to the group through GitLab
+// integrations, such as Slack or Jira, active on the group or on an assessed
+// project. The count is written from the audit level.
+type AccessApps struct {
+	AppsPresent *bool `json:"apps_present,omitempty"`
+	AppCount    *int  `json:"app_count,omitempty"`
 }
 
 // AccessSignIn says how members sign in.
@@ -121,7 +129,6 @@ const (
 // The details of the not_read gaps, each naming the call that has the value.
 const (
 	externalNotRead = "GitLab's Users API lists external users with external=true, which this collector does not read."
-	appsNotRead     = "GitLab's group integrations API lists the group's active integrations, which this collector does not read."
 	activityNotRead = "GitLab's billable members API has last_activity_on only for a top-level group, and the configured group is a subgroup."
 	ipLimitNotRead  = "A subgroup's credentials follow the top-level group's IP restriction, which this collector does not read."
 )
@@ -168,6 +175,51 @@ func (c *Collector) readAccessTokens(ctx context.Context, projects []gitlab.Proj
 	c.reads.groupTokens, c.reads.groupTokensErr = c.client.ListGroupAccessTokens(ctx, c.config.Group)
 	if projectsErr == nil {
 		c.reads.projectTokens = readEachProject(ctx, projects, c.client.ListProjectAccessTokens)
+	}
+}
+
+// readIntegrations reads the group's active integrations and each assessed
+// project's.
+func (c *Collector) readIntegrations(ctx context.Context, projects []gitlab.Project, projectsErr error) {
+	c.status("Fetching integrations...")
+	c.reads.groupIntegrations, c.reads.groupIntegrationsErr = c.client.ListGroupIntegrations(ctx, c.config.Group)
+	if projectsErr == nil {
+		c.reads.projectIntegrations = readEachProject(ctx, projects, c.client.ListProjectIntegrations)
+	}
+}
+
+// fillConnectedApps counts the services with an active integration on the
+// group or an assessed project, once each. A project lists the integrations
+// it takes from the group too, which the count does not repeat. When a list
+// could not be read, apps_present is true if another list has one, and the
+// count is left out.
+func (c *Collector) fillConnectedApps(ap *AccessPosture, a accessLog) {
+	r := c.reads
+	apps := map[string]bool{}
+	for _, i := range r.groupIntegrations {
+		apps[i.Slug] = true
+	}
+	for _, list := range r.projectIntegrations.lists {
+		for _, i := range list.items {
+			apps[i.Slug] = true
+		}
+	}
+	unmeasured, err := r.projectIntegrations.failed, r.projectIntegrations.err
+	if r.groupIntegrationsErr != nil {
+		unmeasured, err = unmeasured+1, firstError(r.groupIntegrationsErr, err)
+	}
+	if r.projectsErr != nil {
+		unmeasured, err = unmeasured+1, firstError(err, r.projectsErr)
+	}
+	switch {
+	case unmeasured == 0:
+		ap.ConnectedApps.AppsPresent = ptr(len(apps) > 0)
+		ap.ConnectedApps.AppCount = a.count(len(apps))
+	case len(apps) > 0:
+		ap.ConnectedApps.AppsPresent = ptr(true)
+		a.partialCount(unmeasured, err, "/connected_apps/app_count")
+	default:
+		a.leaveOut(err, "/connected_apps/app_count", "/connected_apps/apps_present")
 	}
 }
 
@@ -470,7 +522,6 @@ func (c *Collector) accessPosture(posture *GroupPosture) *AccessPosture {
 	ap.SignIn.MFARequired = posture.AccessControl.TwoFactorRequired
 	c.gaps.rec.Mirror(detailed("/access_control/two_factor_required"), access("/sign_in/mfa_required"))
 	a.unsupported("/sign_in/sso_required", noSSOSetting)
-	a.notRead("/connected_apps", appsNotRead)
 	ap.Root = AccessRoot{
 		RootAccountsPresent:   ptr(false),
 		RootAccountCount:      a.count(0),
@@ -481,6 +532,7 @@ func (c *Collector) accessPosture(posture *GroupPosture) *AccessPosture {
 
 	c.fillMembers(ap, a)
 	c.fillCredentials(ap, a)
+	c.fillConnectedApps(ap, a)
 	return ap
 }
 
