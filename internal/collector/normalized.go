@@ -12,9 +12,8 @@ import (
 // so is a section whose every value is. A percentage over no selected
 // projects is null. RepositoriesPresent is written at every level and is
 // false when the filters select no project. The project counts are written
-// from the audit level, as the schema specifies. Values this collector does
-// not read are absent, with a not_read gap, and named in
-// unavailable_sources. OrgSecurity and SecurityFeatures are deprecated
+// from the audit level, as the schema specifies. unavailable_sources repeats
+// the run's diagnostics. OrgSecurity and SecurityFeatures are deprecated
 // blocks, written at every level as before epack v0.10.0 (see
 // deprecated.go).
 type VCSPosture struct {
@@ -52,18 +51,18 @@ type VCSPostureBranchProtection struct {
 	PRRequiredRepositoryCount       *int             `json:"pr_required_repository_count,omitempty"`
 	ApprovingReviewsRepositoryCount *int             `json:"approving_reviews_repository_count,omitempty"`
 	StatusChecksRepositoryCount     *int             `json:"status_checks_repository_count,omitempty"`
+	SignedCommitsRepositoryCount    *int             `json:"signed_commits_repository_count,omitempty"`
 	PRRequiredPct                   Reading[float64] `json:"pr_required_pct,omitzero"`
 	ApprovingReviewsPct             Reading[float64] `json:"approving_reviews_pct,omitzero"`
 	StatusChecksPct                 Reading[float64] `json:"status_checks_pct,omitzero"`
+	SignedCommitsPct                Reading[float64] `json:"signed_commits_pct,omitzero"`
 }
 
 // ToVCSPosture transforms detailed GitLab output to normalized vcs-posture
 // format. It writes the project counts when the detailed artifact was
 // collected at the audit level or above.
 func (g *GroupPosture) ToVCSPosture() *VCSPosture {
-	unavailable := []string{
-		"signed_commits: the reject_unsigned_commits push rule is not collected",
-	}
+	var unavailable []string
 	if g.Diagnostics != nil {
 		unavailable = append(unavailable, g.Diagnostics.PermissionErrors...)
 		unavailable = append(unavailable, g.Diagnostics.Warnings...)
@@ -95,6 +94,7 @@ func (g *GroupPosture) ToVCSPosture() *VCSPosture {
 			PRRequiredPct:       pct(bp.MergeRequestRequired),
 			ApprovingReviewsPct: pct(bp.ApprovingReviews),
 			StatusChecksPct:     pct(sf.PipelineRequired),
+			SignedCommitsPct:    pct(bp.SignedCommits),
 		},
 		UnavailableSources: unavailable,
 		OrgSecurity:        VCSPostureOrgSecurity{TwoFactorRequired: g.AccessControl.TwoFactorRequired},
@@ -106,6 +106,7 @@ func (g *GroupPosture) ToVCSPosture() *VCSPosture {
 		posture.BranchProtection.PRRequiredRepositoryCount = ruleCount(bp.MergeRequestRequired, n.mergeRequestRequired, none)
 		posture.BranchProtection.ApprovingReviewsRepositoryCount = ruleCount(bp.ApprovingReviews, n.approvingReviews, none)
 		posture.BranchProtection.StatusChecksRepositoryCount = ruleCount(sf.PipelineRequired, n.pipelineRequired, none)
+		posture.BranchProtection.SignedCommitsRepositoryCount = ruleCount(bp.SignedCommits, n.signedCommits, none)
 	}
 	return posture
 }

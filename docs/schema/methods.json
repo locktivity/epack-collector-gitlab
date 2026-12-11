@@ -3,7 +3,8 @@
     "/repositories_present": "Checks whether the include and exclude patterns select any project in the group's project list.",
     "/branch_protection/pr_required_repository_count": "Counts the assessed projects whose protected branch rules for the default branch let no role, user, group, or deploy key push.",
     "/branch_protection/approving_reviews_repository_count": "Counts the assessed projects where the project's approvals_before_merge, or an approval rule that applies to the default branch, requires at least one approval. A report_approver rule counts only when its report_type is any_merge_request.",
-    "/branch_protection/status_checks_repository_count": "Counts the assessed projects whose only_allow_merge_if_pipeline_succeeds is true in the group's project list."
+    "/branch_protection/status_checks_repository_count": "Counts the assessed projects whose only_allow_merge_if_pipeline_succeeds is true in the group's project list.",
+    "/branch_protection/signed_commits_repository_count": "Counts the assessed projects whose push rule has reject_unsigned_commits set to true. The rule covers every branch, the default branch included."
   },
   "evidencepack/access-posture@v1": {
     "/sign_in/sso_configured": "True when a member in the group's member list has a group_saml_identity.",
@@ -41,7 +42,9 @@
     "/credentials/write_access_credential_count": "Counts the access tokens in credential_count with a scope that can write, such as api or write_repository. A deploy key counts when it can push to an assessed project.",
     "/credentials/write_access_pct": "Divides write_access_credential_count by credential_count and rounds up.",
     "/credentials/rotation_overdue_credential_count": "Counts the credentials in credential_count whose created_at is more than 90 days before the run.",
-    "/credentials/rotation_overdue_pct": "Divides rotation_overdue_credential_count by credential_count and rounds up."
+    "/credentials/rotation_overdue_pct": "Divides rotation_overdue_credential_count by credential_count and rounds up.",
+    "/connected_apps/apps_present": "Checks whether the group or an assessed project has an active integration, such as Slack or Jira, in GitLab's integrations API.",
+    "/connected_apps/app_count": "Counts the services with an active integration on the group or on an assessed project, once each however many projects use it, so one the group and a project both list counts once."
   },
   "evidencepack/vuln-scanning@v1": {
     "/scanners/*/enabled": "True when at least one assessed project has the scanner in its securityScanners pipelineRun list in GitLab's GraphQL API.",

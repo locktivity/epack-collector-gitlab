@@ -12,11 +12,12 @@ It collects group-wide posture metrics from the GitLab REST API and emits:
 
 ## What It Collects
 
-- **Branch protection:** default-branch protection coverage, merge request enforcement, code owner approval, force push restrictions
+- **Branch protection:** default-branch protection coverage, merge request enforcement, code owner approval, force push restrictions, and signed commits from each project's push rule (Premium+)
 - **Approval rules:** project-level approval settings and approval rules (Premium+)
 - **Security features:** secret push protection, pipeline-required enforcement
 - **Vulnerability scanning:** dependency scanning, SAST, and secret detection coverage, with open vulnerabilities by severity (Ultimate)
 - **Credentials:** group and project access tokens and deploy keys, with their expiry, last use, and write access
+- **Connected apps:** the services with an active integration on the group or an assessed project, such as Slack or Jira
 - **Access control:** 2FA requirement, project creation level, share-with-group lock
 - **Members:** group members with roles and state, plus 2FA status when the API exposes it (audit+)
 - **Projects:** per-project inventory with visibility, branch protection details, and approval settings (audit+)

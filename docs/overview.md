@@ -44,11 +44,13 @@ Successful runs emit five artifacts at every collection level:
 
 The `collect` config key can leave out any of the first four. The collector then skips the calls that only that artifact needs.
 
-The vcs-posture output maps project selection coverage, MR/approval percentages, and pipeline-required percentages from the detailed artifact. A value the detailed artifact left out is absent from the normalized artifact too, with the same gap. The collector does not read GitLab's push rules, which have `reject_unsigned_commits`. The signed commit values are absent, each with a `not_read` gap.
+The vcs-posture output maps project selection coverage, MR/approval percentages, and pipeline-required percentages from the detailed artifact. A value the detailed artifact left out is absent from the normalized artifact too, with the same gap. The signed commit values come from each project's push rule: a project counts when its rule has `reject_unsigned_commits` set. The rule applies to every branch, though GitLab does not apply it to commits made in its web editor or through its API. Push rules need Premium or Ultimate, so on Free the signed commit values are left out as `not_licensed`.
 
 The access-posture output has the group's 2FA requirement, its members and Owners, and its machine credentials. Members are the active users in the group's member list, including inherited and invited members, and for a top-level group the active users in its billable members list, which adds the people who hold a role only in a subgroup or a project. Bot users for access tokens and service accounts are not counted as members. The admins are the Owners and the members whose custom role can manage the group's members or delete the group. The group's member list has a SAML identity and two-factor authentication only for the people it lists, so when someone holds a role only in a subgroup or a project, the MFA values, and the SSO values in a group with SAML identities, are left out with a `partial` gap. A member with a SAML identity counts as linked to SSO. GitLab's API has no field for whether a group enforces SSO-only sign-in, so every member also counts as able to sign in without SSO. The local MFA percentages therefore cover every member and every Owner.
 
 A member is inactive when their `last_activity_on` in the group's billable members list is empty or before the date 90 days before the run. A sign-in sets `last_activity_on`, and so does Git or API use. GitLab has this list only for a top-level group, and only an Owner can read it. The list has no Guests on GitLab Ultimate, so a group on Ultimate with a Guest has its inactive values left out.
+
+Connected apps are the services with an active integration, such as Slack or Jira, on the group or on an assessed project. Each service counts once, however many projects use it.
 
 A GitLab group has no built-in root account. So `root.root_accounts_present` and `root.root_access_keys_present` are false and `root.root_mfa_coverage_pct` is null. From the audit level the root counts are 0.
 
@@ -64,7 +66,6 @@ These values have no source in GitLab's API, so each is left out with an `unsupp
 These values come from GitLab API calls the collector does not make, so each is left out with a `not_read` gap that names the call:
 
 - `members.external_members_present`, which the Users API's `external` filter has
-- `connected_apps`, which the group integrations API lists
 - `members.inactive_pct` for a subgroup, since the billable members list is only for a top-level group
 - `members.inactive_pct` when a member is not in the billable members list. GitLab's GraphQL API has their `lastActivityOn`.
 - `credentials.unrestricted_pct` for a subgroup, since the top-level group's IP restriction applies to its credentials
@@ -75,7 +76,7 @@ Percentages describe the projects visible to the token after filtering. `project
 
 Pipeline coverage reports the project's `only_allow_merge_if_pipeline_succeeds` flag. It does not inspect pipeline contents or prove that every change ran checks. Code owner coverage reports the branch flag; it does not verify that a CODEOWNERS file exists or covers all paths. Approval inventory records the maximum applicable approval count, not a complete copy of approval rules or approver identities. A rule from a merge request approval policy or Coverage-Check counts only when its report type is `any_merge_request`. Other rules of that kind need approval only when their condition is met.
 
-The normalized `signed_commits_pct` is left out because this collector does not read push rules. It is listed in `unavailable_sources` with an explanation. `unavailable_sources` also includes runtime diagnostics from permission errors and endpoint failures. When projects omit `secret_push_protection_enabled` (due to tier or role restrictions), `secret_push_protection` is left out, with a diagnostic noting how many projects could not report the field. Its gap is `not_licensed` when no project reports it and `permission_denied` when only some do.
+`unavailable_sources` lists runtime diagnostics from permission errors and endpoint failures. When projects omit `secret_push_protection_enabled` (due to tier or role restrictions), `secret_push_protection` is left out, with a diagnostic noting how many projects could not report the field. Its gap is `not_licensed` when no project reports it and `permission_denied` when only some do.
 
 A value the collector could not read is left out, as `null` or an absent field, with a gap in the collector result; a failed endpoint never lowers a percentage or a count. A percentage needs an answer for every included project: when one project's protected branches, approval settings, or approval rules could not be read, the percentage is left out with a `partial` gap that counts the projects left unmeasured. The same project's row in the audit inventory leaves out `branch_protection` or `approval_settings` with a gap. Diagnostics still describe skipped surfaces in prose. Only a failure reading the configured group fails the run; HTTP 401 from any other endpoint leaves that endpoint's values out with `auth_failed`. A 401 from an access token list means the token's role cannot read it, so its gap is `permission_denied`.
 

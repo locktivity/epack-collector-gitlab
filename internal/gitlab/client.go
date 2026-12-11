@@ -53,6 +53,9 @@ const (
 	opGroupAuditEvents    = "gitlab.group_audit_events.list"
 	opGroupAccessTokens   = "gitlab.group_access_tokens.list"
 	opProjectAccessTokens = "gitlab.project_access_tokens.list"
+	opPushRule            = "gitlab.push_rules.get"
+	opGroupIntegrations   = "gitlab.group_integrations.list"
+	opProjectIntegrations = "gitlab.project_integrations.list"
 )
 
 // scopeReadAPI is the token scope every call needs. GitLab's docs give no
@@ -78,6 +81,9 @@ var permissions = map[string]string{
 	opGroupAuditEvents:    "Owner",
 	opGroupAccessTokens:   "Owner",
 	opProjectAccessTokens: "Maintainer",
+	opPushRule:            "Maintainer",
+	opGroupIntegrations:   "Maintainer",
+	opProjectIntegrations: "Maintainer",
 	opSecurityScanners:    scopeReadAPI,
 	opVulnerabilities:     "Developer",
 }
@@ -126,6 +132,13 @@ func operationOf(resp *http.Response) (componentsdk.Operation, bool) {
 		return componentsdk.Operation{}, false
 	}
 	return componentsdk.OperationOf(resp.Request.Context())
+}
+
+// unlicensedNotFound reports a 404 that names nothing it did not find, for
+// an operation GitLab answers that way on an edition without the feature. A
+// project that does not exist answers 404 Project Not Found.
+func unlicensedNotFound(op string, e *APIError) bool {
+	return op == opPushRule && e.StatusCode == http.StatusNotFound && e.Message == "404 Not Found"
 }
 
 func roleDenied(op string, status int) bool {
@@ -294,6 +307,38 @@ func (c *Client) ListGroupAuditEvents(ctx context.Context, groupID string, since
 	return listAll[AuditEvent](ctx, c, opGroupAuditEvents, "/groups/"+url.PathEscape(groupID)+"/audit_events", params, requireFields("created_at"))
 }
 
+// GetPushRule fetches a project's push rule (Premium+). GitLab answers null
+// for a project with none, which is a rule that rejects nothing, and 404
+// without naming what was not found on an edition without push rules.
+func (c *Client) GetPushRule(ctx context.Context, projectID int) (*PushRule, error) {
+	const op = opPushRule
+	var wire *struct {
+		ID                    *int  `json:"id"`
+		RejectUnsignedCommits *bool `json:"reject_unsigned_commits"`
+	}
+	resp, err := c.get(ctx, op, fmt.Sprintf("/projects/%d/push_rule", projectID), nil, &wire)
+	switch {
+	case err != nil:
+		return nil, err
+	case wire == nil:
+		return &PushRule{}, nil
+	case wire.ID == nil:
+		return nil, componentsdk.ResponseError(resp, invalidResponse(op, "lacks id"))
+	}
+	return &PushRule{RejectUnsignedCommits: wire.RejectUnsignedCommits}, nil
+}
+
+// ListGroupIntegrations lists the group's active integrations.
+func (c *Client) ListGroupIntegrations(ctx context.Context, groupID string) ([]Integration, error) {
+	return listAll[Integration](ctx, c, opGroupIntegrations, "/groups/"+url.PathEscape(groupID)+"/integrations", url.Values{}, requireFields("slug"))
+}
+
+// ListProjectIntegrations lists a project's active integrations, those it
+// takes from its groups among them.
+func (c *Client) ListProjectIntegrations(ctx context.Context, projectID int) ([]Integration, error) {
+	return listAll[Integration](ctx, c, opProjectIntegrations, fmt.Sprintf("/projects/%d/integrations", projectID), url.Values{}, requireFields("slug"))
+}
+
 // get sends one named GET and decodes a 200 response into dest. Any other
 // status returns an *APIError. The SDK's transport retries the call when
 // that is safe. It returns the response for componentsdk.ResponseError and
@@ -331,6 +376,7 @@ func decode(op string, req *http.Request, resp *http.Response, dest any) error {
 		body, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
 		apiErr := newAPIError(req, resp, body)
 		apiErr.roleDenied = roleDenied(op, resp.StatusCode)
+		apiErr.routeMissing = apiErr.routeMissing || unlicensedNotFound(op, apiErr)
 		return componentsdk.ResponseError(resp, apiErr)
 	}
 	body, err := io.ReadAll(resp.Body)
@@ -542,8 +588,8 @@ func (e *APIError) VendorCode() string      { return e.Code }
 
 // CollectionCode reads a 404 for a route the instance does not have as
 // not_licensed: the edition or version lacks the feature, as GitLab Free
-// lacks group webhooks, group audit events, and merge request approval
-// settings. It reads the status in roleDeniedStatus as permission_denied.
+// lacks group webhooks, group audit events, merge request approval
+// settings, and push rules. It reads the status in roleDeniedStatus as permission_denied.
 func (e *APIError) CollectionCode() componentsdk.Code {
 	switch {
 	case e.routeMissing:

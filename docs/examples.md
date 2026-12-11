@@ -97,7 +97,8 @@ epack collect
     "merge_request_required": 92,
     "approving_reviews": 78,
     "code_owner_approval": 44,
-    "no_force_push": 94
+    "no_force_push": 94,
+    "signed_commits": 31
   },
   "security_features": {
     "secret_push_protection": 60,

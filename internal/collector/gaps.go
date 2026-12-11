@@ -86,27 +86,15 @@ var normalizedSources = []struct {
 	{"/branch_protection/approving_reviews_repository_count", "/branch_protection_rules/approving_reviews", true},
 	{"/branch_protection/status_checks_pct", "/security_features/pipeline_required", false},
 	{"/branch_protection/status_checks_repository_count", "/security_features/pipeline_required", true},
+	{"/branch_protection/signed_commits_pct", "/branch_protection_rules/signed_commits", false},
+	{"/branch_protection/signed_commits_repository_count", "/branch_protection_rules/signed_commits", true},
 	// The deprecated block in deprecated.go.
 	{"/org_security/two_factor_required", "/access_control/two_factor_required", false},
 }
 
-// normalizedNotRead lists the normalized values GitLab reports through a
-// call this collector does not make, each with that call. audit is true for
-// the counts.
-var normalizedNotRead = []struct {
-	pointer, reason string
-	audit           bool
-}{
-	{"/branch_protection/signed_commits_pct", noSignedCommits, false},
-	{"/branch_protection/signed_commits_repository_count", noSignedCommits, true},
-}
-
-const noSignedCommits = "GitLab's push rules API has reject_unsigned_commits for each project, which this collector does not read."
-
 // mirrorNormalized copies each detailed value's gap to the normalized value
-// that comes from it. It gives each normalized value the collector does not
-// read a not_read gap. Below the audit level the normalized artifact has no
-// counts, so they get neither.
+// that comes from it. Below the audit level the normalized artifact has no
+// counts, so they get none.
 func (l *gapLog) mirrorNormalized() {
 	audit := l.level.AtLeast(componentsdk.LevelAudit)
 	for _, source := range normalizedSources {
@@ -114,12 +102,6 @@ func (l *gapLog) mirrorNormalized() {
 			continue
 		}
 		l.rec.Mirror(detailed(source.detailed), normalized(source.normalized))
-	}
-	for _, u := range normalizedNotRead {
-		if u.audit && !audit {
-			continue
-		}
-		l.rec.NotCollectedCode(normalized(u.pointer), componentsdk.CodeNotRead, u.reason)
 	}
 }
 

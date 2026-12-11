@@ -45,6 +45,13 @@ type fakeClient struct {
 	scannersErr       error
 	vulns             *gitlab.Vulnerabilities
 	vulnsErr          error
+
+	pushRules              map[int]*gitlab.PushRule
+	pushRulesErr           map[int]error
+	groupIntegrations      []gitlab.Integration
+	groupIntegrationsErr   error
+	projectIntegrations    map[int][]gitlab.Integration
+	projectIntegrationsErr map[int]error
 }
 
 func (f *fakeClient) GetGroup(_ context.Context, _ string) (*gitlab.Group, error) {
@@ -120,6 +127,24 @@ func (f *fakeClient) ListGroupAccessTokens(_ context.Context, _ string) ([]gitla
 
 func (f *fakeClient) ListProjectAccessTokens(_ context.Context, projectID int) ([]gitlab.AccessToken, error) {
 	return f.projectTokens[projectID], f.projectTokensErr[projectID]
+}
+
+func (f *fakeClient) GetPushRule(_ context.Context, projectID int) (*gitlab.PushRule, error) {
+	if err := f.pushRulesErr[projectID]; err != nil {
+		return nil, err
+	}
+	if rule, ok := f.pushRules[projectID]; ok {
+		return rule, nil
+	}
+	return &gitlab.PushRule{}, nil
+}
+
+func (f *fakeClient) ListGroupIntegrations(_ context.Context, _ string) ([]gitlab.Integration, error) {
+	return f.groupIntegrations, f.groupIntegrationsErr
+}
+
+func (f *fakeClient) ListProjectIntegrations(_ context.Context, projectID int) ([]gitlab.Integration, error) {
+	return f.projectIntegrations[projectID], f.projectIntegrationsErr[projectID]
 }
 
 func (f *fakeClient) ListSecurityScanners(_ context.Context, projectIDs []int) (map[int]gitlab.SecurityScanners, error) {
@@ -1121,38 +1146,45 @@ func TestNoProjects_PercentagesAreNull(t *testing.T) {
 	}
 }
 
-func TestToVCSPosture_StaticUnavailableMarkers(t *testing.T) {
-	posture := &GroupPosture{
-		Group: "test-group",
-		Scope: Scope{ProjectsCoverage: intPtr(100)},
-		AccessControl: AccessControl{
-			TwoFactorRequired: boolPtr(true),
-		},
+// GitLab Free has no push rules and answers their route with a 404 that
+// names nothing, so the signed commit values are left out as not licensed.
+func TestSignedCommits_FreeEdition(t *testing.T) {
+	res := runInProcess(kitConfig(), kitSecrets(), newReplay(t, kitFreeEditionResponses()))
+	if res.ExitCode != 0 {
+		t.Fatalf("run failed with exit %d: %s", res.ExitCode, res.Stderr)
 	}
-
-	vcs := posture.ToVCSPosture()
-	expectedMarkers := []string{"signed_commits"}
-	for _, marker := range expectedMarkers {
-		found := false
-		for _, u := range vcs.UnavailableSources {
-			if strings.Contains(u, marker) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			t.Errorf("expected unavailable marker for %s, got: %v", marker, vcs.UnavailableSources)
+	for _, loc := range []struct{ path, pointer string }{
+		{DetailedPath, "/branch_protection_rules/signed_commits"},
+		{NormalizedPath, "/branch_protection/signed_commits_pct"},
+		{NormalizedPath, "/branch_protection/signed_commits_repository_count"},
+	} {
+		if g := resultGap(res, loc.path, loc.pointer); g == nil || g.Code != componentsdk.CodeNotLicensed {
+			t.Errorf("gap at %s %s = %+v, want not_licensed", loc.path, loc.pointer, g)
 		}
 	}
 }
 
-// The push rules API has reject_unsigned_commits on Premium and above. The
-// entry names what is not collected.
-func TestToVCSPosture_SignedCommitsMarkerNamesThePushRule(t *testing.T) {
-	vcs := (&GroupPosture{Group: "test-group"}).ToVCSPosture()
-	want := "signed_commits: the reject_unsigned_commits push rule is not collected"
-	if !slices.Contains(vcs.UnavailableSources, want) {
-		t.Errorf("unavailable_sources = %v, want %q", vcs.UnavailableSources, want)
+// A project with no push rule, or one that allows unsigned commits, does
+// not count.
+func TestSignedCommits_CountsOnlyRulesThatReject(t *testing.T) {
+	client := &fakeClient{
+		group: &gitlab.Group{ID: 1, FullPath: "g"},
+		projects: []gitlab.Project{
+			{ID: 1, Name: "a", DefaultBranch: "main"},
+			{ID: 2, Name: "b", DefaultBranch: "main"},
+			{ID: 3, Name: "c", DefaultBranch: "main"},
+		},
+		pushRules: map[int]*gitlab.PushRule{
+			1: {ID: 1, RejectUnsignedCommits: boolPtr(true)},
+			2: {ID: 2, RejectUnsignedCommits: boolPtr(false)},
+		},
+	}
+	posture, err := New(Config{Group: "g"}, client).Collect(context.Background(), componentsdk.LevelTrust)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := posture.BranchProtectionRules.SignedCommits; got == nil || *got != 33 {
+		t.Errorf("signed_commits = %v, want 33", got)
 	}
 }
 

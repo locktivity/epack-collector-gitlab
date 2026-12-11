@@ -200,7 +200,7 @@
       "description": "Percentages of projects whose default-branch protection includes each rule, rounded down. All matching protected branch rules are merged, the least restrictive grant winning. A percentage is null when no project is selected, or when the rule could not be determined for at least one project.",
       "x-epack-label": "Code change safeguards",
       "x-epack-summary": "How widely each default-branch safeguard is in place across projects.",
-      "required": ["merge_request_required", "approving_reviews", "code_owner_approval", "no_force_push"],
+      "required": ["merge_request_required", "approving_reviews", "code_owner_approval", "no_force_push", "signed_commits"],
       "properties": {
         "merge_request_required": {
           "type": ["integer", "null"],
@@ -257,6 +257,20 @@
           "x-epack-kind": "percent",
           "x-epack-topic": "change_management",
           "x-epack-source": "https://docs.gitlab.com/ee/user/project/protected_branches.html"
+        },
+        "signed_commits": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "x-epack-denominator": "/scope/included_project_count",
+          "description": "Percentage of projects whose push rule rejects unsigned commits, on every branch. Push rules need Premium or Ultimate, so the value is left out on Free. GitLab does not apply the rule to commits made in its web editor or through its API.",
+          "x-epack-label": "Signed commits required",
+          "x-epack-summary": "Percent of assessed projects whose push rule rejects commits that are not signed. Commits made in GitLab's web editor or API are exempt.",
+          "x-epack-rounding": "floor",
+          "x-epack-method": "Checks whether the project's push rule has reject_unsigned_commits set to true. A project with no push rule does not count.",
+          "x-epack-kind": "percent",
+          "x-epack-topic": "change_management",
+          "x-epack-source": "https://docs.gitlab.com/api/project_push_rules/"
         }
       },
       "x-epack-topic": "change_management",

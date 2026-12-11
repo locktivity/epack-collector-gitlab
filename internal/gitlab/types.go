@@ -164,6 +164,21 @@ type Webhook struct {
 	CreatedAt              *time.Time `json:"created_at"`
 }
 
+// PushRule is a project's push rule. RejectUnsignedCommits is null when the
+// rule is off.
+type PushRule struct {
+	ID                    int   `json:"id"`
+	RejectUnsignedCommits *bool `json:"reject_unsigned_commits"`
+}
+
+// Integration is an active integration of a group or a project, such as
+// Slack or Jira. Slug names the service.
+type Integration struct {
+	ID    int    `json:"id"`
+	Slug  string `json:"slug"`
+	Title string `json:"title"`
+}
+
 // DeployKey represents a project deploy key.
 type DeployKey struct {
 	ID          int        `json:"id"`

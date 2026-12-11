@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## v0.2.9
 
 - The collector is built on epack v0.14.3.
+- The collector reads each assessed project's push rule, so the vcs-posture artifact has `signed_commits_pct` and, from the audit level, `signed_commits_repository_count`, and the detailed artifact has `branch_protection_rules.signed_commits`. On GitLab Free, which has no push rules, they are left out as `not_licensed`, and `unavailable_sources` no longer lists signed commits. The token needs the Maintainer role.
+- The collector reads the active integrations of the group and of each assessed project, so the access-posture artifact has `connected_apps.apps_present` and, from the audit level, `connected_apps.app_count`. The token needs the Maintainer role.
+- A release starts as a draft when the repository variable `SANDBOX_RELEASE_CHECK` is true, and is published once the sandbox check posts a successful `sandboxes` status on the tagged commit.
 
 ## v0.2.8
 
