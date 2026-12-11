@@ -1,5 +1,8 @@
 # Release workflow for epack-collector-gitlab
-# Triggers on version tags (v*) and builds with SLSA Level 3 provenance
+# Triggers on version tags (v*) and builds with SLSA Level 3 provenance. When
+# the repository variable SANDBOX_RELEASE_CHECK is true, the release starts as
+# a draft and is published once the sandbox check posts a successful
+# "sandboxes" commit status on the tag's commit (see publish.yaml).
 
 name: Release
 
@@ -11,11 +14,11 @@ on:
 permissions: read-all
 
 jobs:
-  # Run tests and conformance checks before building
+  # Tests, lint, and conformance, as on every push to main
   test:
     uses: ./.github/workflows/ci.yaml
 
-  # Compute build arguments (version)
+  # Compute build arguments (version and commit)
   args:
     runs-on: ubuntu-latest
     outputs:
@@ -49,6 +52,9 @@ jobs:
             arch: amd64
           - os: darwin
             arch: arm64
+    # slsa-verifier can check the builder only by its release tag, and a
+    # shorter tag such as v2 fails the build, so this pins the full tag
+    # rather than a commit SHA.
     uses: slsa-framework/slsa-github-generator/.github/workflows/builder_go_slsa3.yml@v2.1.0
     with:
       go-version-file: go.mod
@@ -56,15 +62,18 @@ jobs:
       evaluated-envs: "VERSION:${{ needs.args.outputs.version }},COMMIT:${{ needs.args.outputs.commit }}"
       # Each platform's build would otherwise create the release itself, and
       # builds that finish together fail with already_exists or leave two
-      # releases for one tag. The release job creates it once with every file.
+      # releases for one tag. The release job creates it once with every
+      # file, which also lets it start as a draft.
       upload-assets: false
 
-  # Create GitHub Release with all artifacts
+  # Create GitHub Release with all artifacts, as a draft while the sandbox
+  # check is on
   release:
     needs: [args, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      statuses: read
     steps:
       - uses: actions/checkout@v7
 
@@ -83,9 +92,8 @@ jobs:
           for f in *.intoto.jsonl; do
             [ -f "$f" ] && cp "$f" "${f%.intoto.jsonl}.sigstore.json"
           done
-          # The manifest says what this version collects. The binary that
-          # ships prints it, so the two cannot disagree, and a version whose
-          # schemas break the protocol does not release.
+          # Save the manifest, which lists what this version collects. The
+          # release fails here if --describe fails.
           chmod +x ./epack-collector-gitlab-linux-amd64
           ./epack-collector-gitlab-linux-amd64 --describe > epack-collector-gitlab.manifest.json
           # Create checksums
@@ -96,7 +104,32 @@ jobs:
         with:
           files: release/*
           generate_release_notes: true
-          draft: false
+          draft: ${{ vars.SANDBOX_RELEASE_CHECK == 'true' }}
           target_commitish: ${{ needs.args.outputs.commit }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The check may have finished before the build did. Only a status from
+      # the account SANDBOX_STATUS_SENDER names counts. Otherwise publish.yaml
+      # publishes the draft when the status arrives, and a failed check leaves
+      # the draft for a maintainer to publish by hand.
+      - name: Publish if the sandbox check already passed
+        if: vars.SANDBOX_RELEASE_CHECK == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          COMMIT: ${{ needs.args.outputs.commit }}
+          SENDER: ${{ vars.SANDBOX_STATUS_SENDER }}
+        run: |
+          if [ -z "$SENDER" ]; then
+            echo "SANDBOX_STATUS_SENDER is not set, so the release stays a draft until a maintainer publishes it." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          state="$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/statuses?per_page=100" \
+            --jq '[.[] | select(.context == "sandboxes" and .creator.login == env.SENDER)][0].state // ""')"
+          if [ "$state" = success ]; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            echo "The sandbox check had already passed, so the release is published." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The release stays a draft until the sandbox check passes. Its status is ${state:-not posted yet}." >> "$GITHUB_STEP_SUMMARY"
+          fi
