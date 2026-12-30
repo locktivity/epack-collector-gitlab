@@ -531,7 +531,7 @@
       "type": "object",
       "additionalProperties": false,
       "x-epack-level": "audit",
-      "description": "Group and project webhooks. Rows appear at internal.",
+      "description": "Group and project webhooks.",
       "x-epack-label": "Outbound connections",
       "x-epack-summary": "Automated connections that send activity to outside systems. Only the destination host is retained.",
       "required": ["group_count", "project_count"],
@@ -560,7 +560,6 @@
         },
         "group": {
           "type": "array",
-          "x-epack-level": "internal",
           "items": { "$ref": "#/$defs/webhook" },
           "x-epack-label": "Group webhook rows",
           "x-epack-summary": "One row per group-level webhook, with destination host and status.",
@@ -569,7 +568,6 @@
         },
         "project": {
           "type": "array",
-          "x-epack-level": "internal",
           "items": { "$ref": "#/$defs/webhook" },
           "x-epack-label": "Project webhook rows",
           "x-epack-summary": "One row per project-level webhook, with destination host and status.",
@@ -584,7 +582,7 @@
       "type": "object",
       "additionalProperties": false,
       "x-epack-level": "audit",
-      "description": "Deploy keys enabled on the selected projects, one per project and key. Rows appear at internal.",
+      "description": "Deploy keys enabled on the selected projects, one per project and key.",
       "x-epack-label": "Project access keys",
       "x-epack-summary": "SSH keys that grant direct access to projects. Key material is never included.",
       "required": ["total_count", "read_write_count"],
@@ -614,7 +612,6 @@
         },
         "per_key": {
           "type": "array",
-          "x-epack-level": "internal",
           "items": {
             "type": "object",
             "additionalProperties": false,

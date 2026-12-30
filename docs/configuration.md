@@ -77,7 +77,7 @@ For GitLab Dedicated, use the URL of your dedicated instance in the same way.
 | Custom roles, when a member has one | trust+ | Owner, GitLab Ultimate on GitLab.com. A GitLab Self-Managed instance lists custom roles only to an administrator. Without them, the admin counts are left out with a `partial` gap |
 | Group access tokens | trust+ | Owner. Other roles get HTTP 401, which leaves the credential values out as `permission_denied` |
 | Project access tokens | trust+ | Maintainer or above |
-| Deploy keys | trust+ | Maintainer or above. The detailed counts are audit+ |
+| Deploy keys | trust+ | Maintainer or above. The detailed inventory is audit+ |
 | Group and project integrations, for connected apps | trust+ | Maintainer or above |
 | Security scanners of each project | trust+ | `read_api`, through the GraphQL API |
 | Vulnerabilities | trust+ | Ultimate, and Developer or above, through the GraphQL API. Without Ultimate the finding values are left out as `not_licensed` |

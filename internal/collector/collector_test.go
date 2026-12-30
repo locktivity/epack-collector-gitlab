@@ -320,8 +320,11 @@ func TestCollect_AuditLevel_IncludesInventories(t *testing.T) {
 		t.Fatal("audit level should include webhooks")
 	}
 	wantInt(t, "webhooks.group_count", posture.Webhooks.GroupCount, 1)
-	if len(posture.Webhooks.Group) != 0 {
-		t.Error("audit level should not include webhook detail rows")
+	if len(posture.Webhooks.Group) != 1 || posture.Webhooks.Group[0].URLHost == "" {
+		t.Errorf("group webhook rows = %+v, want one row with its host", posture.Webhooks.Group)
+	}
+	if posture.DeployKeys == nil || posture.DeployKeys.PerKey == nil {
+		t.Errorf("deploy keys = %+v, want rows at audit", posture.DeployKeys)
 	}
 
 	if posture.Runners == nil {

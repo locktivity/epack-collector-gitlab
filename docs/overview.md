@@ -12,8 +12,8 @@ The collector reads the GitLab REST API v4 and GraphQL API for a configured grou
 - Group and project access tokens and deploy keys, with their expiry, last use, and write access
 - Dependency scanning, SAST, and secret detection coverage, and open vulnerabilities by severity
 - Group member and project inventories at audit+
-- Webhook counts, deploy-key counts, and group-runner inventory at audit+
-- Webhook hosts, deploy-key details, and seven-day group audit events at internal
+- Webhook, deploy-key, and group-runner inventories at audit+
+- Seven-day group audit events at internal
 
 It does not inspect repository contents, CI configuration, or CODEOWNERS files. See [collection levels](levels.md) for the emitted fields and limits.
 

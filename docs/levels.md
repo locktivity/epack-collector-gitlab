@@ -4,7 +4,7 @@ Set `config.level` to `trust`, `audit`, or `internal` in `epack.yaml`. Levels ar
 
 ## Trust
 
-Group-wide settings and aggregate percentages:
+Are controls operating effectively? Group-wide settings and aggregate percentages:
 
 - Group 2FA requirement, set by the group or an ancestor group
 - Project selection coverage
@@ -19,27 +19,25 @@ Use `read_api` scope. Secret push protection status requires Ultimate and a role
 
 ## Audit
 
-Everything in trust, plus:
+Can a reviewer independently verify the controls? Everything in trust, plus:
 
 - The counts behind each access-posture and vuln-scanning percentage, and the open findings by severity
 - Group project-creation policy and share-with-group lock
 - Project inventory: name, namespace path, visibility, archived state, default branch, timestamps, merge method, branch protection, and approval settings when available
 - Member inventory: username, name, role, access level, state, and nullable 2FA status
-- Group and project webhook counts
-- Total and read-write deploy key counts
+- Group and project webhook counts, and a row per webhook: project display name where applicable, ID, active flag, destination host (with port if present), and SSL verification flag
+- Total and read-write deploy key counts, and a row per project and key: project display name, ID, title, read-only flag, MD5 fingerprint when returned, and creation time
 - Inventory of the group runners available to the group, including those of ancestor groups: ID, name, status, type, online/paused flags, and tags only if the list endpoint returns them
 
-Webhook destinations and per-key details are omitted. Group webhooks require Premium+ and Owner; project webhooks and deploy keys require Maintainer. The group-runner endpoint has separate role and scope requirements. Member 2FA can be unavailable because of version or role restrictions; `null` means unknown, not disabled.
+Full webhook URLs and public key material are not emitted. A webhook row has no host when part of the host is masked, and its gap is `unsupported`. SHA256 deploy-key fingerprints are not currently decoded, so FIPS-enabled instances can have no fingerprint in the output.
+
+Group webhooks require Premium+ and Owner; project webhooks and deploy keys require Maintainer. The group-runner endpoint has separate role and scope requirements. Member 2FA can be unavailable because of version or role restrictions; `null` means unknown, not disabled.
 
 ## Internal
 
-Everything in audit, plus:
+Can someone investigate and remediate issues? Everything in audit, plus:
 
-- Webhook rows: project display name where applicable, ID, active flag, destination host (with port if present), and SSL verification flag
-- Deploy key rows: project display name, ID, title, read-only flag, MD5 fingerprint when returned, and creation time
 - Seven-day group audit summary and event rows containing the API's custom message, actor name, and timestamp
-
-Full webhook URLs and public key material are not emitted. A webhook row has no host when part of the host is masked, and its gap is `unsupported`. SHA256 deploy-key fingerprints are not currently decoded, so FIPS-enabled instances can have no fingerprint in the output. Runner rows have the same fields as audit.
 
 Audit events require Premium+. Use Owner for a summary covering all users; a Developer or Maintainer can receive only their own actions. Group audit events are not an inventory of each project's audit events. The summary counts custom messages verbatim; events without a custom message use `unknown`.
 

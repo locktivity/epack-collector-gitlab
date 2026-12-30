@@ -199,8 +199,8 @@ func (c *Collector) Collect(ctx context.Context, level componentsdk.Level) (*Gro
 	}
 	if audit {
 		c.collectMembers(posture)
-		c.collectWebhooks(ctx, posture, included, projectsErr, level)
-		c.collectDeployKeys(posture, projectsErr, level)
+		c.collectWebhooks(ctx, posture, included, projectsErr)
+		c.collectDeployKeys(posture, projectsErr)
 		c.collectRunners(ctx, posture)
 	}
 	if c.config.AccessPosture {
@@ -305,10 +305,7 @@ func (c *Collector) leaveOutProjects(err error, level componentsdk.Level) {
 		"/branch_protection_rules/signed_commits",
 		"/security_features/secret_push_protection", "/security_features/pipeline_required")
 	if level.AtLeast(componentsdk.LevelAudit) {
-		c.gaps.leaveOut(err, "/projects", "/webhooks/project_count", "/deploy_keys")
-	}
-	if level.AtLeast(componentsdk.LevelInternal) {
-		c.gaps.leaveOut(err, "/webhooks/project")
+		c.gaps.leaveOut(err, "/projects", "/webhooks/project_count", "/webhooks/project", "/deploy_keys")
 	}
 }
 

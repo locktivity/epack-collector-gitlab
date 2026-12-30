@@ -21,8 +21,8 @@ It collects group-wide posture metrics from the GitLab REST API and emits:
 - **Access control:** 2FA requirement, project creation level, share-with-group lock
 - **Members:** group members with roles and state, plus 2FA status when the API exposes it (audit+)
 - **Projects:** per-project inventory with visibility, branch protection details, and approval settings (audit+)
-- **Webhooks:** group and project webhook counts (audit+), with host/SSL detail (internal)
-- **Deploy keys:** read-write vs read-only counts (audit+, requires Maintainer), per-key fingerprints (internal)
+- **Webhooks:** each group and project webhook with its destination host and SSL verification, and counts (audit+)
+- **Deploy keys:** each key with its project, access, and fingerprint, and read-write vs read-only counts (audit+, requires Maintainer)
 - **Runners:** inventory of the group runners available to the group, with status (audit+); tags are included only if returned by the list endpoint
 - **Audit log:** 7-day audit event summary with action counts (internal)
 
@@ -32,9 +32,9 @@ The collector accepts an optional `level` config knob (`trust` / `audit` / `inte
 
 | Level | Question it answers | What is in the artifact |
 |---|---|---|
-| `trust` (default) | Do they pass? | Group-wide percentages and on/off flags. No collected member or project inventory, or webhook URLs. Configured group and filter patterns are included. |
-| `audit` | Where is the gap? | Per-resource inventories (projects, members, runners, deploy keys) and webhook/deploy-key counts. No webhook destination hosts or audit-log events. |
-| `internal` | Who or what specifically? | Webhook detail rows (host, SSL), deploy key fingerprints, and 7-day audit log events with actor names. |
+| `trust` (default) | Are controls operating effectively? | Group-wide percentages and on/off flags. No collected member or project inventory, or webhook URLs. Configured group and filter patterns are included. |
+| `audit` | Can a reviewer independently verify the controls? | Per-resource inventories: projects, members, webhooks with their destination hosts, deploy keys, and runners. No audit-log events. |
+| `internal` | Can someone investigate and remediate issues? | 7-day audit log events with actor names. |
 
 ## Quick Start
 

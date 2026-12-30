@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/locktivity/epack-collector-gitlab/internal/gitlab"
-	"github.com/locktivity/epack/componentsdk"
 )
 
 const auditLogWindowDays = 7
@@ -132,12 +131,11 @@ func (c *Collector) collectMembers(posture *GroupPosture) {
 	}
 }
 
-// collectWebhooks counts group and project webhooks, with rows at internal.
+// collectWebhooks counts and lists group and project webhooks.
 // When any project's hooks could not be read, the project count and rows
 // are left out, since the rest no longer describe the group.
-func (c *Collector) collectWebhooks(ctx context.Context, posture *GroupPosture, projects []gitlab.Project, projectsErr error, level componentsdk.Level) {
+func (c *Collector) collectWebhooks(ctx context.Context, posture *GroupPosture, projects []gitlab.Project, projectsErr error) {
 	c.status("Fetching webhooks...")
-	internal := level.AtLeast(componentsdk.LevelInternal)
 	hooks := &Webhooks{}
 
 	groupHooks, err := c.client.ListGroupWebhooks(ctx, c.config.Group)
@@ -147,20 +145,15 @@ func (c *Collector) collectWebhooks(ctx context.Context, posture *GroupPosture, 
 		} else {
 			c.diag.surfaceUnavailable("group_webhooks", "fetch failed: "+safeDiagError(err))
 		}
-		c.gaps.leaveOut(err, "/webhooks/group_count")
-		if internal {
-			c.gaps.leaveOut(err, "/webhooks/group")
-		}
+		c.gaps.leaveOut(err, "/webhooks/group_count", "/webhooks/group")
 	} else {
 		count := len(groupHooks)
 		hooks.GroupCount = &count
-		if internal {
-			hooks.Group = make([]WebhookRow, 0, len(groupHooks))
-			for _, h := range groupHooks {
-				hooks.Group = append(hooks.Group, webhookRow("", h))
-			}
-			c.leaveOutHosts("/webhooks/group", hooks.Group)
+		hooks.Group = make([]WebhookRow, 0, len(groupHooks))
+		for _, h := range groupHooks {
+			hooks.Group = append(hooks.Group, webhookRow("", h))
 		}
+		c.leaveOutHosts("/webhooks/group", hooks.Group)
 	}
 
 	// A failed project list already left the project count and rows out.
@@ -179,23 +172,17 @@ func (c *Collector) collectWebhooks(ctx context.Context, posture *GroupPosture, 
 				continue
 			}
 			count += len(projectHooks)
-			if internal {
-				for _, h := range projectHooks {
-					rows = append(rows, webhookRow(p.Name, h))
-				}
+			for _, h := range projectHooks {
+				rows = append(rows, webhookRow(p.Name, h))
 			}
 		}
 		if failed > 0 {
 			c.gaps.partial(failed, firstErr, "/webhooks/project_count")
-			if internal {
-				c.gaps.leaveOut(firstErr, "/webhooks/project")
-			}
+			c.gaps.leaveOut(firstErr, "/webhooks/project")
 		} else {
 			hooks.ProjectCount = &count
-			if internal {
-				hooks.Project = rows
-				c.leaveOutHosts("/webhooks/project", rows)
-			}
+			hooks.Project = rows
+			c.leaveOutHosts("/webhooks/project", rows)
 		}
 	}
 
@@ -251,15 +238,14 @@ func readEachProject[T any](ctx context.Context, projects []gitlab.Project, list
 	return out
 }
 
-// collectDeployKeys counts the deploy keys readDeployKeys read across
-// projects, with rows at internal. When any project's keys could not be
+// collectDeployKeys counts and lists the deploy keys readDeployKeys read
+// across projects. When any project's keys could not be
 // read, the counts and rows are left out.
-func (c *Collector) collectDeployKeys(posture *GroupPosture, projectsErr error, level componentsdk.Level) {
+func (c *Collector) collectDeployKeys(posture *GroupPosture, projectsErr error) {
 	// A failed project list already left deploy_keys out.
 	if projectsErr != nil {
 		return
 	}
-	internal := level.AtLeast(componentsdk.LevelInternal)
 	keys := c.reads.deployKeys
 	for _, name := range keys.failedNames {
 		c.diag.surfaceUnavailable("deploy_keys", fmt.Sprintf("project %s: fetch failed", name))
@@ -273,34 +259,28 @@ func (c *Collector) collectDeployKeys(posture *GroupPosture, projectsErr error, 
 			if k.CanPush {
 				readWriteCount++
 			}
-			if internal {
-				row := DeployKeyRow{
-					Project:     list.project.Name,
-					ID:          k.ID,
-					Title:       k.Title,
-					ReadOnly:    !k.CanPush,
-					Fingerprint: k.Fingerprint,
-				}
-				if k.CreatedAt != nil {
-					row.CreatedAt = k.CreatedAt.Format(time.RFC3339)
-				}
-				rows = append(rows, row)
+			row := DeployKeyRow{
+				Project:     list.project.Name,
+				ID:          k.ID,
+				Title:       k.Title,
+				ReadOnly:    !k.CanPush,
+				Fingerprint: k.Fingerprint,
 			}
+			if k.CreatedAt != nil {
+				row.CreatedAt = k.CreatedAt.Format(time.RFC3339)
+			}
+			rows = append(rows, row)
 		}
 	}
 
 	deployKeys := &DeployKeys{}
 	if keys.failed > 0 {
 		c.gaps.partial(keys.failed, keys.err, "/deploy_keys/total_count", "/deploy_keys/read_write_count")
-		if internal {
-			c.gaps.leaveOut(keys.err, "/deploy_keys/per_key")
-		}
+		c.gaps.leaveOut(keys.err, "/deploy_keys/per_key")
 	} else {
 		deployKeys.TotalCount = &totalCount
 		deployKeys.ReadWriteCount = &readWriteCount
-		if internal {
-			deployKeys.PerKey = rows
-		}
+		deployKeys.PerKey = rows
 	}
 	posture.DeployKeys = deployKeys
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.10
+
+- An audit run lists each webhook (`webhooks.group` and `webhooks.project`, with the destination host and SSL verification) and each deploy key (`deploy_keys.per_key`, with its project, access, and fingerprint). Through v0.2.9 only an internal run did, and an audit run had the counts. An audit run makes the same calls as before and needs no new permission. Group audit events are still written only at internal.
+
 ## v0.2.9
 
 - The collector is built on epack v0.14.3.

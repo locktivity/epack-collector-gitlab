@@ -149,8 +149,8 @@ type ApprovalDetail struct {
 	MergeRequestsDisableCommittersApproval bool `json:"merge_requests_disable_committers_approval"`
 }
 
-// Webhooks lists rows only at internal; a list that was read and is empty is
-// [], so an absent list means the level left it out or a gap did.
+// Webhooks has one row per webhook. A list that was read and is empty is [],
+// and one that could not be read is absent, with a gap.
 type Webhooks struct {
 	GroupCount   *int         `json:"group_count"`
 	ProjectCount *int         `json:"project_count"`
@@ -169,7 +169,7 @@ type WebhookRow struct {
 	hostErr error
 }
 
-// DeployKeys lists rows only at internal, as Webhooks does.
+// DeployKeys has one row per project and key, as Webhooks does.
 type DeployKeys struct {
 	TotalCount     *int           `json:"total_count"`
 	ReadWriteCount *int           `json:"read_write_count"`
