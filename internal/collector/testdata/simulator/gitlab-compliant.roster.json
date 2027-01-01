@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "vendor": "gitlab",
+  "source": "terraform/, seed/, checklist.md and the group's hand-set state, as expectations.yaml's notes describe them. The group is named by the recordings' acme, since its path stays out of this repository.",
+  "placeholders": {
+    "SANDBOX_GITLAB_GROUP": "acme"
+  },
+  "providers": {"vcs-posture": "gitlab", "access-posture": "gitlab", "vuln-scanning": "gitlab"},
+  "accounts": {
+    "owner": {"kind": "member", "enabled": true, "roles": ["owner"], "mfa": "totp", "logins": "password"},
+    "collector": {"kind": "service", "enabled": true, "roles": ["owner"], "logins": "token"}
+  },
+  "unsettled": {"owner": ["signed_in"], "collector": ["signed_in"]},
+  "vcs": {
+    "organization": "acme",
+    "two_factor_requirement": true,
+    "include_patterns": ["*"],
+    "repositories": {
+      "web-app": {
+        "protections": {
+          "protected_branch:main": {"enforcement": "active", "rules": {
+            "push_access_no_one": {},
+            "approval_rule": {"approvals": 1},
+            "pipeline_must_succeed": {"checks": ["pipeline"]},
+            "code_owner_approval": {},
+            "no_force_push": {}
+          }},
+          "push_rule": {"enforcement": "active", "rules": {"reject_unsigned_commits": {}}}
+        }
+      },
+      "api-service": {
+        "protections": {
+          "protected_branch:main": {"enforcement": "active", "rules": {
+            "push_access_no_one": {},
+            "approval_rule": {"approvals": 1},
+            "pipeline_must_succeed": {"checks": ["pipeline"]},
+            "code_owner_approval": {},
+            "no_force_push": {}
+          }},
+          "push_rule": {"enforcement": "active", "rules": {"reject_unsigned_commits": {}}}
+        }
+      }
+    },
+    "credentials": {
+      "collector": {"owner": "collector", "active": true, "expires_in_days": 364, "last_used_days_ago": 1, "permissions": "read_api"}
+    }
+  },
+  "scanning": {
+    "resources": {
+      "web-app": {"type": "project", "scans": {"SAST": "pipeline_run", "Secret Detection": "pipeline_run", "Dependency Scanning": "not_licensed"}},
+      "api-service": {"type": "project", "scans": {"SAST": "pipeline_run", "Secret Detection": "pipeline_run", "Dependency Scanning": "not_licensed"}}
+    }
+  },
+  "terms": {
+    "account_kinds": {"member": "member", "service": "service"},
+    "roles": {"owner": "admin", "maintainer": "none", "developer": "none", "reporter": "none", "guest": "none"},
+    "mfa_methods": {"totp": "mfa"},
+    "login_methods": {"password": "local", "token": "local", "saml": "sso"},
+    "vcs_enforcements": {"active": "enforced"},
+    "vcs_rules": {
+      "push_access_no_one": "pull_request",
+      "approval_rule": "approvals",
+      "pipeline_must_succeed": "status_checks",
+      "code_owner_approval": "other",
+      "no_force_push": "other",
+      "reject_unsigned_commits": "signed_commits"
+    },
+    "vcs_credential_permissions": {"read_api": "read", "read_write": "write", "api": "full"},
+    "vuln_scanners": {
+      "Dependency Scanning": {"name": "dependency_scanning", "categories": {"project": "dependencies"}},
+      "SAST": {"name": "sast", "categories": {"project": "code"}},
+      "Secret Detection": {"name": "secret_detection", "categories": {"project": "secrets"}}
+    },
+    "vuln_scan_statuses": {"pipeline_run": "scanned", "not_run": "not_scanned", "not_licensed": "not_scanned"},
+    "vuln_severities": {"critical": "critical", "high": "high", "medium": "medium", "low": "low", "info": "low", "unknown": "low"},
+    "vuln_finding_states": {"detected": "open", "confirmed": "open", "resolved": "closed", "dismissed": "closed"}
+  }
+}
+

@@ -1,6 +1,6 @@
 {
   "name": "recording",
-  "recorded_at": "2026-12-11T16:27:40Z",
+  "recorded_at": "2027-01-01T06:18:35Z",
   "collector": "gitlab",
   "collector_version": "record",
   "config": {
@@ -33,7 +33,7 @@
           "1973"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ]
       },
       "body": {
@@ -293,6 +293,7 @@
           "ai_usage_data_collection_enabled": false,
           "prompt_injection_protection_level": "log_only",
           "web_search_enabled": false,
+          "duo_project_memory_enabled": false,
           "duo_workflow_file_attachments_enabled": true,
           "external_agent_audit_event_content_enabled": true,
           "include_recommended_allowed": false,
@@ -302,6 +303,8 @@
         },
         "duo_remote_flows_enabled": true,
         "lock_duo_remote_flows_enabled": false,
+        "ai_governance_enabled": false,
+        "lock_ai_governance_enabled": false,
         "membership_lock": false,
         "ip_restriction_ranges": null,
         "allowed_email_domains_list": null,
@@ -338,7 +341,7 @@
           "1972"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -727,7 +730,7 @@
           "1971"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ]
       },
       "body": {
@@ -777,7 +780,7 @@
           "1970"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -861,7 +864,7 @@
           "1969"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ]
       },
       "body": {
@@ -905,7 +908,7 @@
           "1968"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1003,7 +1006,7 @@
           "1967"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ]
       },
       "body": {
@@ -1053,7 +1056,7 @@
           "1966"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1137,7 +1140,7 @@
           "1965"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ]
       },
       "body": {
@@ -1181,7 +1184,7 @@
           "1964"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1282,7 +1285,7 @@
           "1963"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1364,7 +1367,7 @@
           "1962"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1415,7 +1418,7 @@
           "1961"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1466,7 +1469,7 @@
           "1960"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1517,7 +1520,7 @@
           "1959"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1568,7 +1571,7 @@
           "1958"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1619,7 +1622,7 @@
           "1957"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1670,7 +1673,7 @@
           "1956"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ],
         "X-Next-Page": [
           ""
@@ -1702,12 +1705,12 @@
           "avatar_url": "https://secure.gravatar.com/avatar/0000000000000000000000000000000000000000000000000000000000000000?s=80\u0026d=identicon",
           "web_url": "https://gitlab.com/member-1",
           "email": null,
-          "last_activity_on": "2026-12-11",
+          "last_activity_on": "2027-01-01",
           "membership_type": "group_member",
           "removable": true,
           "created_at": "2026-12-11T14:55:55.558Z",
           "is_last_owner": true,
-          "last_login_at": "2026-12-11T15:59:33.032Z"
+          "last_login_at": "2027-01-01T05:08:23.571Z"
         }
       ]
     },
@@ -1739,7 +1742,7 @@
           "1955"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1771,14 +1774,19 @@
             "read_api"
           ],
           "user_id": 90000015,
-          "last_used_at": "2026-12-11T16:27:33.960Z",
+          "last_used_at": "2027-01-01T06:18:29.893Z",
           "last_used_ips": [
-            "192.0.2.1"
+            "192.0.2.1",
+            "192.0.2.2",
+            "192.0.2.3",
+            "192.0.2.4",
+            "192.0.2.5"
           ],
           "active": true,
           "granular": false,
           "expires_at": "2027-12-10",
           "access_level": 50,
+          "role": "Owner",
           "resource_type": "group",
           "resource_id": 900000001
         }
@@ -1812,7 +1820,7 @@
           "1954"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1863,7 +1871,7 @@
           "1953"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ],
         "X-Next-Page": [
           ""
@@ -1911,7 +1919,7 @@
           "1952"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ]
       },
       "body": []
@@ -1941,7 +1949,7 @@
           "1951"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ]
       },
       "body": []
@@ -1971,7 +1979,7 @@
           "1950"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784371"
         ]
       },
       "body": []
@@ -2012,7 +2020,7 @@
           "1949"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ]
       },
       "body": {
@@ -2081,7 +2089,7 @@
           "1948"
         ],
         "Ratelimit-Reset": [
-          "1797006480"
+          "1798784370"
         ]
       },
       "body": {
