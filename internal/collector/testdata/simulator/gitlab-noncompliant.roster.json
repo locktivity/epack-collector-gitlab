@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "vendor": "gitlab",
+  "source": "terraform/, seed/, checklist.md and the group's hand-set state, as expectations.yaml's notes describe them. The group is named by the recordings' acme, since its path stays out of this repository.",
+  "placeholders": {
+    "SANDBOX_GITLAB_GROUP": "acme"
+  },
+  "providers": {"vcs-posture": "gitlab", "access-posture": "gitlab", "vuln-scanning": "gitlab"},
+  "accounts": {
+    "owner": {"kind": "member", "enabled": true, "roles": ["owner"], "mfa": "totp", "logins": "password"},
+    "developer": {"kind": "member", "enabled": true, "roles": ["developer"], "logins": "password"}
+  },
+  "unsettled": {"owner": ["signed_in"], "developer": ["signed_in"]},
+  "apps": {
+    "microsoft-teams": {"enabled": true, "publisher": "microsoft", "registered": "terraform/projects.tf, a Microsoft Teams integration on the group"}
+  },
+  "vcs": {
+    "organization": "acme",
+    "two_factor_requirement": false,
+    "include_patterns": ["*"],
+    "exclude_patterns": ["scratch-*"],
+    "repositories": {
+      "merge-requests-only": {
+        "protections": {
+          "protected_branch:main": {"enforcement": "active", "rules": {
+            "push_access_no_one": {},
+            "no_force_push": {}
+          }}
+        }
+      },
+      "force-push-allowed": {
+        "protections": {
+          "protected_branch:main": {"enforcement": "active", "rules": {}}
+        }
+      },
+      "unprotected": {},
+      "scratch-notes": {}
+    },
+    "credentials": {
+      "deploy-key": {"repositories": ["force-push-allowed"], "active": true, "permissions": "read_write"}
+    }
+  },
+  "scanning": {
+    "resources": {
+      "merge-requests-only": {"type": "project", "scans": {"SAST": "pipeline_run", "Secret Detection": "not_run", "Dependency Scanning": "not_licensed"}},
+      "force-push-allowed": {"type": "project", "scans": {"SAST": "not_run", "Secret Detection": "not_run", "Dependency Scanning": "not_licensed"}},
+      "unprotected": {"type": "project", "scans": {"SAST": "not_run", "Secret Detection": "not_run", "Dependency Scanning": "not_licensed"}}
+    }
+  },
+  "terms": {
+    "account_kinds": {"member": "member", "service": "service"},
+    "roles": {"owner": "admin", "maintainer": "none", "developer": "none", "reporter": "none", "guest": "none"},
+    "mfa_methods": {"totp": "mfa"},
+    "login_methods": {"password": "local", "token": "local", "saml": "sso"},
+    "vcs_enforcements": {"active": "enforced"},
+    "vcs_rules": {
+      "push_access_no_one": "pull_request",
+      "approval_rule": "approvals",
+      "pipeline_must_succeed": "status_checks",
+      "code_owner_approval": "other",
+      "no_force_push": "other",
+      "reject_unsigned_commits": "signed_commits"
+    },
+    "app_publishers": {"microsoft": "third_party"},
+    "vcs_credential_permissions": {"read_api": "read", "read_write": "write", "api": "full"},
+    "vuln_scanners": {
+      "Dependency Scanning": {"name": "dependency_scanning", "categories": {"project": "dependencies"}},
+      "SAST": {"name": "sast", "categories": {"project": "code"}},
+      "Secret Detection": {"name": "secret_detection", "categories": {"project": "secrets"}}
+    },
+    "vuln_scan_statuses": {"pipeline_run": "scanned", "not_run": "not_scanned", "not_licensed": "not_scanned"},
+    "vuln_severities": {"critical": "critical", "high": "high", "medium": "medium", "low": "low", "info": "low", "unknown": "low"},
+    "vuln_finding_states": {"detected": "open", "confirmed": "open", "resolved": "closed", "dismissed": "closed"}
+  }
+}
+
